@@ -1,0 +1,22 @@
+[crossref] Purpose 
+                     Every year, millions of consumers around the world become victims of credit card fraud. These individuals have to appeal to their credit card companies to reverse unauthorized charges. This study aims to profile the American consumers’ experience when complaints to their credit card companies about unauthorized charges fail to produce a resolution. Using a large database of consumer complaint filings with the Consumer Financial Protection Bureau (CFPB), the characteristics of these consumer complaints are identified, and the drivers of consumer financial hardship resulting from credit card fraud are determined. 
+                   
+                   
+                     Design/methodology/approach 
+                     A random sample of consumer complaints about their credit card companies’ perceived mishandling of cases, filed with the CFPB, is used to conduct content analysis. The resulting content analysis categories are used in a predictive model to determine the drivers of consumer hardship. 
+                   
+                   
+                     Findings 
+                     In nearly one-quarter of all complaint filings, the credit card company had blamed the complainant as the party responsible for the fraudulent charges or refused to open a fraud investigation altogether. Nearly 60% of complaint reports contain expressions of emotional distress and many mention financial hardship. Nearly half of all complainants consider the fraud department operations of their credit card company as lacking in service quality, many reporting inability to reach the department or to receive a returned call. Even after CFPB intermediation, only 15% of complainants receive some form of financial relief from their credit card company. The majority of the complainants report a lack of willingness by the credit card company to reverse unauathorized charges, leaving the complainant financially responsible for them. 
+                   
+                   
+                     Research limitations/implications 
+                     This study focused on data collected from consumers. Future research can expand the scope of inquiry by surveying the staff and executives in the fraud investigation departments of credit card companies to determine the norms of fraud investigation used within the industry. 
+                   
+                   
+                     Social implications 
+                     This study sheds light on the financial hardship and emotional pains that consumers victimized by credit card fraud experience in dealing with their credit card companies. 
+                   
+                   
+                     Originality/value 
+                     To the best of the authors’ knowledge, this is the first study to empirically examine American consumers’ complaints about the fraud investigation operations of their credit card companies. Using data captured through the complaint filing system of a federal bureau (CFPB), the findings have implications for policymakers, regulators and credit card companies.

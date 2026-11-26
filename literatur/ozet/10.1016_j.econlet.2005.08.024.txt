@@ -1,0 +1,1 @@
+[semanticscholar] This note formalizes bias and inconsistency results for ordinary least squares (OLS) on the linear probability model and provides sufficient conditions for unbiasedness and consistency to hold. The conditions suggest that a btrimming estimatorQ may reduce OLS bias. D 2005 Elsevier B.V. All rights reserved.
