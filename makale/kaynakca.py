@@ -24,7 +24,10 @@ ANAHTAR = {
  'kocabas': '10.18094/josc.976876', 'lee': '10.1111/j.1470-6431.2010.00992.x', 'frasquet': '10.1016/j.jretconser.2018.11.007',
  'gimpel': '10.1177/1532673x20962414', 'estelami': '10.1108/jfc-03-2023-0070', 'birkenmaier': '10.61190/fsr.v33i2.4057',
  'arora': '10.1136/qshc.2006.018952',
+ 'ayres': '10.2139/ssrn.2295157', 'gaure': '10.1016/j.csda.2013.03.024', 'imai': '10.1037/a0020761', 'olea': '10.1080/00401706.2013.806694',
 }
+# Crossref'te bilesik soyadi bolunmus kayitlar: (family, given) -> (APA soyadi, ad). Kaynak dogrulama raporunda belirtilir.
+AD_DUZELTME = {('Olea', 'José Luis Montiel'): ('Montiel Olea', 'José Luis')}
 CFPB = {
  'tr': {'yazar': 'Consumer Financial Protection Bureau', 'kisa': 'CFPB', 'yil': '2026',
         'kunye': 'Consumer Financial Protection Bureau. (2026). <i>Consumer complaint database</i> [Veri seti]. 26 Kasım 2026 tarihinde https://www.consumerfinance.gov/data-research/consumer-complaints/ adresinden erişildi.'},
@@ -42,10 +45,34 @@ def temiz(s):
 def tr_kucuk(s):
     return s.replace('I', 'ı').replace('İ', 'i').lower()
 
+OZEL_AD = ['Consumer Financial Protection Bureau', 'Python', 'Covid-19', 'American', 'Fortune', 'Poisson']
 def cumle_duzeni(t):
-    """Yalnizca tumu buyuk harfle kayitli basliklar icin: ilk harf buyuk, kalan kucuk."""
-    if t.upper() != t: return t
-    k = tr_kucuk(t); return k[:1].upper() + k[1:] if not k.startswith('i') else 'İ' + k[1:]
+    """APA 7 cumle duzeni: ilk sozcuk, iki nokta ve soru isaretinden sonraki ilk sozcuk, kisaltmalar (CFPB, HRM, OLS),
+    ic buyuk harf tasiyan adlar (DuckDB, NumPy) ve ozel adlar buyuk kalir, diger sozcukler kucuk harfe cevrilir."""
+    tr = any(c in t for c in 'çğıöşüÇĞİÖŞÜâÂ')
+    kk = tr_kucuk if tr else str.lower
+    if t.upper() == t:  # tumu buyuk harfle kayitli baslik
+        k = kk(t); return ('İ' + k[1:]) if k.startswith('i') and tr else k[:1].upper() + k[1:]
+    korunan = {}
+    for i, a in enumerate(OZEL_AD):
+        if a in t: t = t.replace(a, f'§{i}§'); korunan[f'§{i}§'] = a
+    out = []; bas = True
+    for w in t.split(' '):
+        if '§' in w: out.append(w); bas = False; continue
+        parca = []
+        for j, q in enumerate(w.split('-')):
+            harf = [c for c in q if c.isalpha()]
+            ic_buyuk = any(c.isupper() for c in harf[1:]) or (any(c.isdigit() for c in q) and any(c.isupper() for c in harf))
+            if bas and j == 0 and harf and '.' not in q.strip('“”"’.'):
+                i0 = next(i for i, c in enumerate(q) if c.isalpha()); parca.append(q[:i0] + q[i0].upper() + q[i0+1:])
+            elif (bas and j == 0) or ic_buyuk or not harf: parca.append(q)
+            else:
+                i0 = next(i for i, c in enumerate(q) if c.isalpha())
+                parca.append(q[:i0] + kk(q[i0]) + q[i0+1:])
+        out.append('-'.join(parca)); bas = w.endswith((':', '?', '!'))
+    s = ' '.join(out)
+    for k, a in korunan.items(): s = s.replace(k, a)
+    return s
 
 def bas_harf(ad):
     parca = []
@@ -64,7 +91,9 @@ def yazarlar(m):
     out = []; tum = ' '.join(a.get('family', '') + a.get('given', '') for a in m.get('author', []))
     tr = any(c in tum for c in 'İŞĞÜÖÇ')
     for a in m.get('author', []):
-        if 'family' in a: out.append((ad_duzelt(a['family'], tr), bas_harf(a.get('given', ''))))
+        if (a.get('family'), a.get('given')) in AD_DUZELTME:
+            f, g = AD_DUZELTME[(a['family'], a['given'])]; out.append((f, bas_harf(g)))
+        elif 'family' in a: out.append((ad_duzelt(a['family'], tr), bas_harf(a.get('given', ''))))
         else: out.append((a.get('name', ''), ''))
     return out
 
@@ -93,7 +122,7 @@ def kunye(anahtar, dil='tr'):
             if m.get('issue'): s += f'({m["issue"]})'
         elif m.get('issue'): s += f', ({m["issue"]})'
         if m.get('page') and '-' in m['page']: s += ', ' + m['page'].replace('-', '–')
-        elif m.get('article-number'): s += (', Makale ' if dil == 'tr' else ', Article ') + m['article-number']
+        elif m.get('article-number'): s += ', ' + m['article-number']
         elif m.get('page'): s += ', ' + m['page']
         return s + '. ' + doi_url
     if tur == 'proceedings-article':

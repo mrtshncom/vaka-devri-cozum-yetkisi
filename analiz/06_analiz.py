@@ -1,67 +1,115 @@
 # -*- coding: utf-8 -*-
-"""Ana analizler: betimsel tablolar, dogrusal olasilik modelleri (yuksek boyutlu sabit etkiler),
-arac degisken tahmini, Oster duyarlilik siniri ve saglamlik kontrolleri R1-R5.
-Cikti: cikti/sonuclar_ara.json (06b bu dosyayi tamamlar)"""
+"""Ana analizler: betimsel tablolar, sirket x yil sabitli dogrusal olasilik modelleri, gecikme uzerinden aracilik ayristirmasi,
+H3 duzenleyici modeli ve tercil ayrintilari, arac degisken tahmini (birlesik ve kanal ici), Oster duyarlilik siniri,
+hucre ici karsilastirma ve saglamlik kontrolleri R1-R5, R9-R12.
+Cikti: cikti/sonuclar_ara.json (06b, 06c ve 06d bu dosyayi tamamlar)"""
 import pandas as pd, numpy as np, json, warnings, time, gc
+from scipy import stats
 warnings.filterwarnings('ignore')
-from ortak import KOK, TOHUM, oku, hazirla, FE, KONT, tid, fe
+from ortak import KOK, TOHUM, ANA, oku, hazirla, FE, FE_S, KONT, tid, fe
 R = {}
 t0 = time.time()
+def kaydet(): json.dump(R, open(KOK/'cikti'/'sonuclar_ara.json','w'), ensure_ascii=False, indent=1, default=float)
 # ---------------- Ana orneklem
-A = hazirla(oku("urun_ailesi<>'Kredi raporlama' and yanit not in ('In progress','Untimely response','')"))
+A = hazirla(oku(ANA))
 R['orneklem'] = {'n': len(A), 'sirket': int(A.sirket.nunique()), 'konu': int(A.urun_konu.nunique()), 'eyalet': int(A.eyalet.nunique()), 'ay': int(A.ay.nunique()),
-                 'bas': str(A.dr.min()), 'son': str(A.dr.max())}
-# Betimsel (Tablo 2)
+                 'sirket_yil': int(A.sirket_yil.nunique()), 'bas': str(A.dr.min()), 'son': str(A.dr.max()), 'eyalet_bilinmiyor': int((A.eyalet=='Bilinmiyor').sum())}
 def bet(g):
     return {'n': int(len(g)), 'telafi': float(g.telafi.mean()), 'parasal': float(g.parasal.mean()), 'gec_ort': float(g.gecikme.mean()),
-            'gec_med': float(g.gecikme.median()), 'gec_1p': float((g.gecikme>=1).mean()), 'gec_8p': float((g.gecikme>=8).mean()), 'yasli': float(g.yasli.mean()), 'asker': float(g.asker.mean())}
+            'gec_med': float(g.gecikme.median()), 'gec_1p': float((g.gecikme>=1).mean()), 'gec_8p': float((g.gecikme>=8).mean()), 'yasli': float(g.yasli.mean()),
+            'asker': float(g.asker.mean())}
 R['betimsel_yol'] = {k: bet(g) for k, g in A.groupby('yol', observed=True)}; R['betimsel_yol']['Toplam'] = bet(A)
+R['betimsel_kanal'] = {k: bet(g) for k, g in A.groupby('kanal', observed=True)}
 R['kanal_dagilim'] = A.kanal.value_counts().to_dict()
 R['betimsel_urun'] = {k: dict(bet(g), aracili=float(g.aracili.mean()), kurumlar=float(g.kurumlar.mean())) for k, g in A.groupby('urun_ailesi', observed=True)}
-# Zamaninda yanit orneklemi
+# Zamaninda yanit orneklemi (suresinde yanitsiz kayitlar dahil)
 Z = hazirla(oku("urun_ailesi<>'Kredi raporlama' and yanit not in ('In progress','')"))
 R['betimsel_zamaninda'] = {k: {'n': int(len(g)), 'zamaninda': float(g.zamaninda.mean())} for k, g in Z.groupby('yol', observed=True)}
-R['betimsel_zamaninda']['Toplam'] = {'n': len(Z), 'zamaninda': float(Z.zamaninda.mean())}
-# ---------------- Ana modeller (Tablo 3)
+R['betimsel_zamaninda']['Toplam'] = {'n': len(Z), 'zamaninda': float(Z.zamaninda.mean()), 'untimely': int((Z.yanit=='Untimely response').sum()),
+                                     'zamaninda_hayir_kapanmis': int(((Z.zamaninda==0) & (Z.yanit!='Untimely response')).sum())}
+# ---------------- Ana modeller (Tablo 4), sirket x yil sabiti
 G = ['aracili','kurumlar','gec_log','g1','g2_3','g4_7','g8p','yasli','asker']
 M = {}
 M['M1'] = tid(fe(f'telafi ~ aracili + kurumlar + {KONT} | {FE}', A), G)
 M['M2'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A), G)
 M['M2k'] = tid(fe(f'telafi ~ aracili + kurumlar + g1 + g2_3 + g4_7 + g8p + {KONT} | {FE}', A), G)
 M['M4'] = tid(fe(f'parasal ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A), G)
+M['M4n'] = tid(fe(f'parasal_olmayan ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A), G)
+M['M4_top'] = tid(fe(f'parasal ~ aracili + kurumlar + {KONT} | {FE}', A), G)
+M['M4n_top'] = tid(fe(f'parasal_olmayan ~ aracili + kurumlar + {KONT} | {FE}', A), G)
 M['M5'] = tid(fe(f'zamaninda ~ aracili + kurumlar + gec_log + {KONT} | {FE}', Z), G)
+M['M1_ort'] = {'telafi': float(A.telafi.mean()), 'parasal': float(A.parasal.mean()), 'parasal_olmayan': float(A.parasal_olmayan.mean()), 'zamaninda': float(Z.zamaninda.mean())}
 del Z; gc.collect()
-# H3: sirketin onceki yil telafi egilimi
+# Aracilik: yol -> gecikme (a yolu) ve gecikme -> telafi (M2). Dolayli bilesen a*b, Sobel standart hatasi.
+Ma = tid(fe(f'gec_log ~ aracili + kurumlar + {KONT} | {FE}', A), G); M['Ma'] = Ma
+AR = {}
+for v in ['aracili', 'kurumlar']:
+    a, sa = Ma[v]['b'], Ma[v]['se']; b, sb = M['M2']['gec_log']['b'], M['M2']['gec_log']['se']
+    ind = a*b; se = float(np.sqrt(b*b*sa*sa + a*a*sb*sb)); z = ind/se
+    AR[v] = {'toplam': M['M1'][v]['b'], 'dogrudan': M['M2'][v]['b'], 'dolayli': ind, 'dolayli_se': se, 'dolayli_p': float(2*stats.norm.sf(abs(z))),
+             'dolayli_ci': [ind-1.96*se, ind+1.96*se], 'pay': ind/M['M1'][v]['b'] if M['M1'][v]['b'] else None,
+             'denklik_farki': M['M1'][v]['b'] - (M['M2'][v]['b'] + ind)}
+R['aracilik'] = AR
+print('ana modeller', time.time()-t0, flush=True); kaydet()
+# ---------------- H3: sirketin onceki yil telafi egilimi
 H = A[A.onceki_telafi.notna()].copy()
 w = H.onceki_telafi; H['z_yetki'] = (w - w.mean())/w.std()
 R['h3_orneklem'] = {'n': len(H), 'sirket': int(H.sirket.nunique()), 'onceki_ort': float(w.mean()), 'onceki_ss': float(w.std()),
                     'onceki_p25': float(w.quantile(.25)), 'onceki_p75': float(w.quantile(.75))}
 H['ar_z'] = H.aracili*H.z_yetki; H['ku_z'] = H.kurumlar*H.z_yetki; H['ge_z'] = H.gec_log*H.z_yetki
 G3 = G + ['z_yetki','ar_z','ku_z','ge_z']
-M['M3a'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + z_yetki + ar_z + ku_z + ge_z + {KONT} | {FE}', H), G3)
-M['M3b'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + ar_z + ku_z + ge_z + {KONT} | sirket_yil + urun_konu + eyalet + ay + hgun', H), G3)
-# tercillere gore yol farki (Sekil 3)
+F3 = f'telafi ~ aracili + kurumlar + gec_log + ar_z + ku_z + ge_z + {KONT} | {FE}'
+M['M3b'] = tid(fe(F3, H), G3)
+# tercillere gore yol farki ve tercil ayrintilari (onceki yil ortalamasi, cari yil ortalamasi, dogrudan yol ortalamasi)
 H['terc'] = pd.qcut(H.groupby('sirket_yil', observed=True).onceki_telafi.transform('first').rank(method='first'), 3, labels=['Düşük','Orta','Yüksek'])
 M['terc'] = {}
 for k, g in H.groupby('terc', observed=True):
-    M['terc'][str(k)] = dict(tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', g), G), telafi_ort=float(g.telafi.mean()), onceki_ort=float(g.onceki_telafi.mean()))
+    x = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', g), G)
+    dg = g[g.yol=='Doğrudan']
+    x.update(telafi_ort=float(g.telafi.mean()), onceki_ort=float(g.onceki_telafi.mean()), dogrudan_ort=float(dg.telafi.mean()),
+             onceki_min=float(g.onceki_telafi.min()), onceki_max=float(g.onceki_telafi.max()), n_ham=int(len(g)), sirket_yil=int(g.sirket_yil.nunique()))
+    for v in ['aracili', 'kurumlar']: x[f'goreli_{v}'] = x[v]['b']/x['dogrudan_ort']
+    M['terc'][str(k)] = x
+o, y = M['terc']['Orta']['aracili'], M['terc']['Yüksek']['aracili']
+z = (o['b']-y['b'])/np.sqrt(o['se']**2 + y['se']**2); M['terc_orta_yuksek'] = {'fark': o['b']-y['b'], 'z': float(z), 'p': float(2*stats.norm.sf(abs(z)))}
+# H3 saglamlik: taban etkisine karsi dusuk tercil ve %5 alti egilim disarida, birakilan urun disi (LOO) egilim
+M['M3_dusuk_haric'] = tid(fe(F3, H[H.terc!='Düşük']), G3)
+M['M3_5alti_haric'] = tid(fe(F3, H[H.onceki_telafi >= 0.05]), G3)
+L = H[H.onceki_telafi_loo.notna()].copy(); wl = L.onceki_telafi_loo; L['z_yetki'] = (wl - wl.mean())/wl.std()
+L['ar_z'] = L.aracili*L.z_yetki; L['ku_z'] = L.kurumlar*L.z_yetki; L['ge_z'] = L.gec_log*L.z_yetki
+M['M3_loo'] = tid(fe(F3, L), G3); M['M3_loo']['_rho_loo'] = float(np.corrcoef(L.onceki_telafi, L.onceki_telafi_loo)[0, 1])
 R['modeller'] = M
-del H; gc.collect()
-print('ana modeller', time.time()-t0, flush=True)
-# ---------------- Icsellik (Tablo 4)
+del H, L; gc.collect(); kaydet()
+print('H3', time.time()-t0, flush=True)
+# ---------------- Icsellik (Tablo 5, Panel B)
 E = {}
 S = A[A.yol!='Doğrudan'].copy()
-fs = fe(f'gec_log ~ tatil_yakin + kurumlar + {KONT} | {FE}', S); E['ilk_asama'] = tid(fs, ['tatil_yakin']); E['ilk_asama']['F'] = float(fs.tidy().loc['tatil_yakin','t value']**2)
-E['indirgenmis'] = tid(fe(f'telafi ~ tatil_yakin + kurumlar + {KONT} | {FE}', S), ['tatil_yakin'])
-E['iv'] = tid(fe(f'telafi ~ kurumlar + {KONT} | {FE} | gec_log ~ tatil_yakin', S), ['gec_log','kurumlar'])
-E['ols_ayni_orneklem'] = tid(fe(f'telafi ~ gec_log + kurumlar + {KONT} | {FE}', S), ['gec_log','kurumlar'])
-E['iv_orneklem_n'] = len(S)
-# Oster delta: kisitli model yalnizca ay ve gun sabit etkisi, tam model M1
+def arac(d, z, ek, ad):
+    """Tek aracli tahmin: ilk asama (sirket kumelemeli ve sirket + gun iki yonlu kumelemeli), indirgenmis bicim, 2SLS, ayni orneklem EKK."""
+    o = {}
+    f1 = fe(f'gec_log ~ {z}{ek} + {KONT} | {FE}', d); o['ilk_asama'] = tid(f1, [z])
+    o['ilk_asama']['F_kume'] = float(f1.tidy().loc[z, 't value']**2)                      # tek arac: kumelemeye direncli Wald F
+    f2 = fe(f'gec_log ~ {z}{ek} + {KONT} | {FE}', d, {'CRV1': 'sirket+dr_kod'}); o['ilk_asama']['F_iki_yonlu'] = float(f2.tidy().loc[z, 't value']**2)
+    o['ilk_asama']['se_iki_yonlu'] = float(f2.tidy().loc[z, 'Std. Error'])
+    o['indirgenmis'] = tid(fe(f'telafi ~ {z}{ek} + {KONT} | {FE}', d), [z])
+    o['iv'] = tid(fe(f'telafi ~ {KONT}{ek} | {FE} | gec_log ~ {z}', d), ['gec_log', 'kurumlar'])
+    o['iv_iki_yonlu'] = tid(fe(f'telafi ~ {KONT}{ek} | {FE} | gec_log ~ {z}', d, {'CRV1': 'sirket+dr_kod'}), ['gec_log'])
+    o['ols'] = tid(fe(f'telafi ~ gec_log{ek} + {KONT} | {FE}', d), ['gec_log', 'kurumlar'])
+    o['n_ham'] = len(d); print('arac', ad, time.time()-t0, flush=True)
+    return o
+E['birlesik'] = arac(S, 'tatil_yakin', ' + kurumlar', 'birlesik')
+E['aracili_ici'] = arac(S[S.yol=='Aracılı'], 'tatil_yakin', '', 'aracili')
+E['kurumlar_ici'] = arac(S[S.yol=='Kurumlar arası'], 'tatil_yakin', '', 'kurumlar')
+E['kuyruk'] = arac(S, 'kuyruk', ' + kurumlar', 'kuyruk')
+# eski anahtarlar (geriye donuk uyum icin birlesik tahmin)
+for k in ['ilk_asama', 'indirgenmis', 'iv']: E[k] = E['birlesik'][k]
+E['ols_ayni_orneklem'] = E['birlesik']['ols']; E['iv_orneklem_n'] = len(S); E['ilk_asama']['F'] = E['birlesik']['ilk_asama']['F_kume']
+# Oster delta: kisitli model yalnizca ay ve haftanin gunu sabiti, tam model M2 (ana kurgu). R2 toplam aciklama oranidir.
 def oster(b0, r0, b1, r1, rmax):
     return b1*(r1-r0)/((b0-b1)*(rmax-r1)) if (b0-b1)!=0 else None
-m0 = fe('telafi ~ aracili + kurumlar | ay + hgun', A); m1 = fe(f'telafi ~ aracili + kurumlar + {KONT} | {FE}', A)
+m0 = fe('telafi ~ aracili + kurumlar + gec_log | ay + hgun', A); m1 = fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A)
 E['oster'] = {}
-for v in ['aracili','kurumlar']:
+for v in ['aracili','kurumlar','gec_log']:
     b0, b1 = float(m0.coef()[v]), float(m1.coef()[v]); r0, r1 = float(m0._r2), float(m1._r2)
     E['oster'][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': min(1, 1.3*r1), 'delta': oster(b0, r0, b1, r1, min(1, 1.3*r1))}
 # hucre ici karsilastirma: sirket x urun-konu x ay
@@ -69,22 +117,28 @@ A['hucre'] = (A.sirket.astype(str)+'|'+A.urun_konu.astype(str)+'|'+A.ay.astype(s
 hh = A.groupby('hucre').yol.transform('nunique'); C = A[hh>1].copy(); C['hucre'] = C.hucre.astype('category')
 E['hucre'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | hucre + eyalet + hgun', C), G); E['hucre']['_hucre_n'] = int(C.hucre.nunique())
 R['icsellik'] = E
-del S, C, hh; A.drop(columns=['hucre'], inplace=True); gc.collect()
-json.dump(R, open(KOK/'cikti'/'sonuclar_ara.json','w'), ensure_ascii=False, indent=1, default=float)
+del S, C, hh; A.drop(columns=['hucre'], inplace=True); gc.collect(); kaydet()
 print('icsellik', time.time()-t0, flush=True)
-# ---------------- Saglamlik (Ek Tablo)
+# ---------------- Saglamlik (Tablo 5, Panel A)
 SG = {}
-print('R1 basliyor', flush=True)
-SG['R1_sirket_yil_FE'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | sirket_yil + urun_konu + eyalet + ay + hgun', A), G)
-SG['R2_iki_yonlu_kume'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A, {'CRV1':'sirket+ay'}), G)
+F2 = f'telafi ~ aracili + kurumlar + gec_log + {KONT}'
+SG['R1_sirket_FE'] = tid(fe(f'{F2} | {FE_S}', A), G)
+SG['R1_sirket_FE_M1'] = tid(fe(f'telafi ~ aracili + kurumlar + {KONT} | {FE_S}', A), G)
+SG['R2_iki_yonlu_kume'] = tid(fe(f'{F2} | {FE}', A, {'CRV1':'sirket+ay'}), G)
 buyuk5 = A.sirket.value_counts().index[:5]
-SG['R3_ilk5_sirket_haric'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A[~A.sirket.isin(buyuk5)]), G)
+SG['R3_ilk5_sirket_haric'] = tid(fe(f'{F2} | {FE}', A[~A.sirket.isin(buyuk5)]), G)
 SG['R3_ilk5_adlar'] = [str(x) for x in buyuk5]
 for ad, (b, s) in {'R4_2017_2020': ('2017-04-24','2020-12-31'), 'R4_2021_2024': ('2021-01-01','2024-12-31'), 'R4_2025_2026': ('2025-01-01','2026-06-30')}.items():
     d = A[(A.dr>=pd.Timestamp(b)) & (A.dr<=pd.Timestamp(s))]
-    SG[ad] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', d), G)
-SG['R5_gecikme_ust1_haric'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A[A.gecikme<=A.gecikme.quantile(.99)]), G)
-# R6 (kredi raporlama dahil) bellek nedeniyle 07_kredi_raporlama.py dosyasinda ayri hesaplanir
+    SG[ad] = tid(fe(f'{F2} | {FE}', d), G); SG[ad]['_n_ham'] = int(len(d))
+SG['R5_gecikme_ust1_haric'] = tid(fe(f'{F2} | {FE}', A[A.gecikme<=A.gecikme.quantile(.99)]), G)
+# R9: aracili yolun alt kanallari (karsilastirma dogrudan yol)
+SG['R9_alt_kanal'] = tid(fe(f'telafi ~ telefon + posta + faks + eposta + kurumlar + gec_log + {KONT} | {FE}', A), ['telefon','posta','faks','eposta','kurumlar','gec_log'])
+# R10: eyalet yerine posta kodunun ilk uc hanesi
+SG['R10_posta_kodu'] = tid(fe(f'{F2} | sirket_yil + urun_konu + zip3 + ay + hgun', A), G); SG['R10_posta_kodu']['_zip3_n'] = int(A.zip3.nunique())
+# R11: urun-konu yerine alt urun x alt konu
+SG['R11_alt_urun_konu'] = tid(fe(f'{F2} | sirket_yil + alt_uk + eyalet + ay + hgun', A), G); SG['R11_alt_urun_konu']['_hucre'] = int(A.alt_uk.nunique())
+# R12: etiket kontrolleri olmadan
+SG['R12_etiketsiz'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log | {FE}', A), G)
 R['saglamlik'] = SG
-json.dump(R, open(KOK/'cikti'/'sonuclar_ara.json','w'), ensure_ascii=False, indent=1, default=float)
-print('06 bitti', time.time()-t0, flush=True)
+kaydet(); print('06 bitti', time.time()-t0, flush=True)

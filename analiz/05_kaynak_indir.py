@@ -3,7 +3,9 @@
 import requests, json, time, pathlib, re, sys
 KOK = pathlib.Path(__file__).resolve().parent.parent
 S = requests.Session(); S.headers['User-Agent']='literature-search/1.0'
-DOI = [l.strip() for l in open(KOK/'literatur'/'aday_doi.txt') if l.strip() and not l.startswith('#')]
+LISTE = [KOK/'literatur'/'aday_doi.txt', KOK/'literatur'/'ek_doi.txt']  # ek_doi: sonradan eklenen yontem kaynaklari ve hedefli eklemeler
+if '--ek' in sys.argv: LISTE = LISTE[1:]   # yalnizca sonradan eklenen kaynaklar
+DOI = [l.split('#')[0].strip() for f in LISTE if f.exists() for l in open(f) if l.split('#')[0].strip()]
 def get(u, p=None):
     for k in range(6):
         try:

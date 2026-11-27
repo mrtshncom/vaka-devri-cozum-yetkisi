@@ -60,7 +60,7 @@ def ozet(doi):
     return re.sub(r'\s+', ' ', f.read_text()).strip() if f.exists() else ''
 
 
-from sentez import KANIT, YAZILIM, YONTEM, LIT
+from sentez import KANIT, YAZILIM, YONTEM, LIT, alinti
 
 
 def notlar(r):
@@ -91,7 +91,7 @@ def rapor_md(rapor):
 
 def kanit_satiri(k, doi, cumle, oz, bas):
     if k in YAZILIM: al, dur = 'Yazılım kaynağı: sürüm ve kullanım atfı', 'yazilim'
-    elif k in KANIT: al = KANIT[k]; dur = 'ozette_birebir' if re.sub(r'\s+', ' ', al) in oz else 'BULUNAMADI'
+    elif k in KANIT: al = alinti(k, cumle); dur = 'ozette_birebir' if re.sub(r'\s+', ' ', al) in oz else 'BULUNAMADI'
     else: al, dur = '', 'alinti_tanimsiz'
     return {'anahtar': k, 'atif': K.temiz(K.atif(k, 'tr')), 'doi': doi, 'metindeki_cumle': cumle, 'ozetten_alinti': al,
             'alinti_denetimi': dur, 'baslik': bas, 'ozet_tam': oz}

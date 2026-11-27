@@ -1,0 +1,5 @@
+# Taslagin ilk surumunden sonra eklenen kaynaklar (yontem kaynaklari ve bir hedefli icerik kaynagi)
+10.2139/ssrn.2295157   # Ayres, Lingwall ve Steinway (2013), CFPB sikayetlerinin ilk cozumlemesi (icerik)
+10.1016/j.csda.2013.03.024   # Gaure (2013), yuksek boyutlu sabit etkilerin ardisik izdusumle arindirilmasi (yontem)
+10.1037/a0020761   # Imai, Keele ve Tingley (2010), nedensel aracilik cozumlemesi (yontem)
+10.1080/00401706.2013.806694   # Montiel Olea ve Pflueger (2013), kumelemeye direncli zayif arac sinamasi (yontem)

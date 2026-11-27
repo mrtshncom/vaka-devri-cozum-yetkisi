@@ -9,7 +9,7 @@ sys.path.insert(0, str(KOK/'makale'))
 sys.path.insert(0, str(KOK/'analiz'))
 import kaynakca as K
 
-from sentez import EL, LIT, KANIT
+from sentez import EL, LIT, KANIT, alinti
 
 if __name__ == '__main__':
     satir = []
@@ -17,7 +17,7 @@ if __name__ == '__main__':
         m = K.kayit(K.ANAHTAR[k]); o, bd, bg, gr = EL[k]
         satir.append({'anahtar': k, 'doi': K.ANAHTAR[k], 'kunye': K.temiz(K.kunye(k, 'tr')), 'yayin_turu': m.get('type'),
                       'arastirma_deseni_ve_veri': desen, 'orneklem': o, 'bagimsiz_degiskenler': bd, 'bagimli_degiskenler': bg,
-                      'ozetteki_ana_sonuc': sonuc, 'ozetten_alinti': KANIT.get(k, ''), 'temalar': tema, 'tema_atama_gerekcesi': gr,
+                      'ozetteki_ana_sonuc': sonuc, 'ozetten_alinti': ' | '.join(dict.fromkeys(KANIT[k].values())) if isinstance(KANIT.get(k), dict) else KANIT.get(k, ''), 'temalar': tema, 'tema_atama_gerekcesi': gr,
                       'nitelik_duzeyi': nit, 'modelle_baglanti': bag})
     yol = KOK/'literatur'/'veri_cikarma_formu.csv'
     with open(yol, 'w', newline='', encoding='utf-8-sig') as f:
