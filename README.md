@@ -1,6 +1,6 @@
 # Vaka devri ve kurumsal telafi eğilimi: CFPB şikâyet kayıtlarıyla yeniden üretim paketi
 
-Bu depo, "Dijital şikâyet yönetiminde vaka devri ve kurumsal telafi eğilimi: Başvuru yolu, devir gecikmesi ve telafi olasılığı" başlıklı çalışmanın analiz kodlarını, ara çıktılarını, literatür tarama kayıtlarını ve deney protokolü için güç simülasyonunu içerir.
+Bu depo, "Dijital şikâyet yönetiminde vaka devri ve kurumsal telafi eğilimi" başlıklı çalışmanın analiz kodlarını, ara çıktılarını, literatür tarama kayıtlarını ve deney protokolü için güç simülasyonunu içerir.
 
 Veri, ABD Tüketici Finansal Koruma Bürosunun (CFPB) kamuya açık şikâyet veri tabanıdır. Veri dosyası boyutu nedeniyle depoda yer almaz. Dosya CFPB'nin resmî sayfasından indirilir: https://www.consumerfinance.gov/data-research/consumer-complaints/ (çalışmada kullanılan sürüm 26 Kasım 2026 tarihinde indirilmiştir, SHA-256 özeti `cikti/zip_sha256.txt` dosyasındadır).
 
