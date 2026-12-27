@@ -11,7 +11,7 @@ def get(u, p=None):
         try:
             r = S.get(u, params=p, timeout=60)
             if r.status_code == 200: return r.json()
-            if r.status_code == 404: return None
+            if r.status_code in (403, 404): return None  # 403: erisim engellendi, yeniden denemenin anlami yok
         except Exception: pass
         time.sleep(3*(k+1))
 for d in DOI:
@@ -24,10 +24,16 @@ for d in DOI:
     ab = re.sub(r'<[^>]+>',' ', m.get('abstract','') or '').strip(); kay='crossref'
     if not ab:
         o = get('https://api.openalex.org/works/doi:'+d)
-        if o and o.get('abstract_inverted_index'):
+        if o is None: kay = 'alinamadi'; print('UYARI OpenAlex yanit vermedi, ozet alinamadi:', d)
+        elif o.get('abstract_inverted_index'):
             ab = ' '.join(k for k,_ in sorted(((k,p) for k,ps in o['abstract_inverted_index'].items() for p in ps), key=lambda t:t[1])); kay='openalex'
         else: kay='yok'
-    open(KOK/'literatur'/'ozet'/(d.replace('/','_')+'.txt'),'w').write(f'[{kay}] '+ab)
+    oz = KOK/'literatur'/'ozet'/(d.replace('/','_')+'.txt')
+    onceki = open(oz, encoding='utf-8').read() if oz.exists() else ''
+    if re.search(r'\]\s*\S', onceki) and not re.match(r'\[(yok|alinamadi)\]\s*$', onceki):
+        print('ozet korunuyor (onceki metin var):', d)   # daha once yazilmis ozet, ornegin Semantic Scholar veya PubMed kaynakli, ustune yazilmaz
+    else:
+        oz.write_text(f'[{kay}] '+ab, encoding='utf-8')
     au = '; '.join(f"{a.get('family','')}, {a.get('given','')}" for a in m.get('author',[]))
     print(d,'|',m.get('issued',{}).get('date-parts'),'|',au[:80],'|',(m.get('title') or [''])[0][:70],'|',(m.get('container-title') or [''])[0][:40],'|',m.get('volume'),m.get('issue'),m.get('page') or m.get('article-number'),'|',kay,len(ab),'| upd:',[u.get('type') for u in m.get('updated-by',[])] if m.get('updated-by') else '')
     time.sleep(0.4)
