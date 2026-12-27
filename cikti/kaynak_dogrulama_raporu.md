@@ -1,6 +1,6 @@
 # Kaynak doğrulama raporu
 
-Denetim zamanı (UTC): 2026-12-27T12:24:52+00:00
+Denetim zamanı (UTC): 2026-12-27T18:46:50+00:00
 
 Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıf cümlelerinin özetle eşleşmesi kaynak_kanit.csv dosyasında birebir alıntıyla denetlendi.
 
@@ -50,7 +50,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 | sun | 10.1093/pnasnexus/pgag086 | journal-article | 2026 | var | cozumlendi | yok | Sayfa yerine makale numarası (pgag086) |
 | tax | 10.1177/002224299806200205 | journal-article | 1998 | var | cozumlendi | yok |  |
 | taylor | 10.1177/002224299405800205 | journal-article | 1994 | var | cozumlendi | yok |  |
-| tushman | 10.2307/257550 | journal-article | 1978 | var | cozumlendi | yok | Crossref yalnız başlangıç sayfasını veriyor (613), künyede bu biçimiyle yer aldı |
+| tushman | 10.2307/257550 | journal-article | 1978 | var | cozumlendi | yok | Crossref yalnız başlangıç sayfasını veriyor (613), sayfa aralığı (613–624) Semantic Scholar kaydından tamamlandı |
 
 ## Kaynakça künyeleri (APA 7, Crossref alanlarından üretildi)
 
@@ -94,4 +94,4 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 - Sun, Y., He, D., & Kejriwal, M. (2026). Examining persistent inequities in financial complaint resolution for older Americans and veterans in the United States. PNAS Nexus, 5(4), pgag086. https://doi.org/10.1093/pnasnexus/pgag086
 - Tax, S. S., Brown, S. W., & Chandrashekaran, M. (1998). Customer evaluations of service complaint experiences: Implications for relationship marketing. Journal of Marketing, 62(2), 60–76. https://doi.org/10.1177/002224299806200205
 - Taylor, S. (1994). Waiting for service: The relationship between delays and evaluations of service. Journal of Marketing, 58(2), 56–69. https://doi.org/10.1177/002224299405800205
-- Tushman, M. L., & Nadler, D. A. (1978). Information processing as an integrating concept in organizational design. The Academy of Management Review, 3(3), 613. https://doi.org/10.2307/257550
+- Tushman, M. L., & Nadler, D. A. (1978). Information processing as an integrating concept in organizational design. The Academy of Management Review, 3(3), 613–624. https://doi.org/10.2307/257550

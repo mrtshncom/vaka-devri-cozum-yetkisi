@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Crossref kayitlarindan APA 7 kaynakca ve metin ici atif ureticisi.
-Her alan (yazar, yil, baslik, dergi, cilt, sayi, sayfa, DOI) dogrudan Crossref JSON kaydindan alinir."""
+Her alan (yazar, yil, baslik, dergi, cilt, sayi, sayfa, DOI) dogrudan Crossref JSON kaydindan alinir.
+Crossref kaydinin eksik biraktigi alanlar icin belgelenmis duzeltme tablolari (BASLIK_DUZELTME, AD_DUZELTME, SAYFA_DUZELTME) kullanilir."""
 import json, html, re, pathlib
 KOK = pathlib.Path(__file__).resolve().parent.parent
 CR = KOK/'literatur'/'crossref'
@@ -32,6 +33,10 @@ ANAHTAR = {
 # Crossref'te tumu buyuk harfle kayitli ve yalniz ozel addan olusan basliklar
 BASLIK_DUZELTME = {'10.21492/inuhfd.649124': 'Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti'}
 AD_DUZELTME = {('Olea', 'José Luis Montiel'): ('Montiel Olea', 'José Luis')}
+# Crossref kaydi yalniz baslangic sayfasini verdiginde sayfa araligi ikinci bir kayittan tamamlanir.
+# Tushman ve Nadler (1978): Crossref 10.2307/257550 kaydinda sayfa '613'; Semantic Scholar kaydinda
+# (DOI 10.5465/amr.1978.4305791, Academy of Management Review, cilt 3) sayfalar 613-624.
+SAYFA_DUZELTME = {'10.2307/257550': '613-624'}
 CFPB = {
  'tr': {'yazar': 'Consumer Financial Protection Bureau', 'kisa': 'CFPB', 'yil': '2026',
         'kunye': 'Consumer Financial Protection Bureau. (2026). <i>Consumer complaint database</i> [Veri seti]. 26 Kasım 2026 tarihinde https://www.consumerfinance.gov/data-research/consumer-complaints/ adresinden erişildi.'},
@@ -128,9 +133,10 @@ def kunye(anahtar, dil='tr'):
             s += f', <i>{m["volume"]}</i>'
             if m.get('issue'): s += f'({m["issue"]})'
         elif m.get('issue'): s += f', ({m["issue"]})'
-        if m.get('page') and '-' in m['page']: s += ', ' + m['page'].replace('-', '–')
+        sayfa = SAYFA_DUZELTME.get(doi) or m.get('page')
+        if sayfa and '-' in sayfa: s += ', ' + sayfa.replace('-', '–')
         elif m.get('article-number'): s += ', ' + m['article-number']
-        elif m.get('page'): s += ', ' + m['page']
+        elif sayfa: s += ', ' + sayfa
         return s + '. ' + doi_url
     if tur == 'proceedings-article':
         d = kap[-1] if kap else ''

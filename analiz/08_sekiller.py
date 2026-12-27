@@ -4,6 +4,7 @@ import json, pathlib, sys, matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch
+from matplotlib.lines import Line2D
 KOK = pathlib.Path(__file__).resolve().parent.parent; C = KOK/'cikti'
 DIL = 'tr'
 R = json.load(open(C/'sonuclar.json'))
@@ -12,6 +13,7 @@ T = dict(yol='Başvuru yolu\n(aracılı kanal, kurumlar\narası yönlendirme)', 
          arac='Araç değişkenler: federal\ntatil yakınlığı, kurum kuyruğu', y='Telafi olasılığı\n(parasal veya\nparasal olmayan)', y2='İkincil sonuçlar (özdeş\nyordayıcılar): parasal,\nparasal olmayan telafi,\nzamanında yanıt',
          kont='Kontroller ve sabitler (M1, M2, M2k ve M3): şirket-yıl, ürün-konu, eyalet, ay, haftanın günü, yaşlı tüketici ve asker etiketleri',
          a='Gecikme (gün)', b='Telafi olasılığı farkı (yüzde puan)', c='Kurumsal telafi eğilimi (tercil)', d='Doğrudan yola göre fark (yüzde puan)',
+         l1='Ana bağ (H1, H2) ve aracılık', l2='Düzenleyici bağ (H3) ve araç değişken', l3='İkincil sonuçlara giden bağ',
          ar='Aracılı', ku='Kurumlar arası', kat=['1', '2-3', '4-7', '8+'], ter=['Düşük', 'Orta', 'Yüksek'], pa='(a) Devir gecikmesi (karşılaştırma: 0 gün)', pb='(b) Başvuru yolu farkı ve telafi eğilimi')
 from matplotlib.ticker import FuncFormatter
 VIRGUL = FuncFormatter(lambda v, _: (f'{v:.1f}' if abs(v-round(v)) > 1e-9 else f'{v:.0f}').replace('.', ',').replace('-', '−'))
@@ -26,11 +28,16 @@ ar = dict(arrowstyle='->', color='black', lw=1.1)
 ax.annotate('', xy=(7.25, 3.75), xytext=(2.7, 4.6), arrowprops=ar); ax.text(3.3, 4.05, 'H1a, H1b (−)', fontsize=7.6)
 ax.annotate('', xy=(7.25, 3.2), xytext=(2.7, 2.25), arrowprops=ar); ax.text(3.3, 2.72, 'H2 (−)', fontsize=7.6)
 ax.annotate('', xy=(1.4, 2.8), xytext=(1.4, 3.95), arrowprops=dict(arrowstyle='->', color='black', lw=0.9)); ax.text(1.5, 3.3, 'aracılık', fontsize=7)
-ax.annotate('', xy=(1.4, 1.75), xytext=(1.4, 1.35), arrowprops=dict(arrowstyle='->', color='black', lw=0.9, ls='--')); ax.text(1.5, 1.5, 'AS2', fontsize=7)
-kes = dict(arrowstyle='->', color='black', lw=1.1, ls='--')
+KES = (0, (3.2, 2.2))   # kisa oklarda da ayirt edilen kesikli cizgi
+ax.annotate('', xy=(1.4, 1.75), xytext=(1.4, 1.35), arrowprops=dict(arrowstyle='->', color='black', lw=0.9, ls=KES)); ax.text(1.5, 1.5, 'AS2', fontsize=7)
+kes = dict(arrowstyle='->', color='black', lw=1.1, ls=KES)
 ax.annotate('', xy=(5.0, 4.2), xytext=(5.0, 5.0), arrowprops=kes); ax.text(3.5, 4.62, 'H3a, H3b (−)', fontsize=7.6)
 ax.annotate('', xy=(6.3, 2.95), xytext=(6.3, 5.0), arrowprops=kes); ax.text(6.38, 3.3, 'H3c (−)', fontsize=7.6)
-ax.annotate('', xy=(7.25, 1.5), xytext=(2.7, 4.2), arrowprops=dict(arrowstyle='->', color='gray', lw=0.7, ls=':'))
+nok = dict(arrowstyle='->', color='gray', lw=0.8, ls=':')   # ikincil sonuclar iki yordayicidan da beslenir
+ax.annotate('', xy=(7.25, 1.6), xytext=(2.7, 4.2), arrowprops=nok); ax.annotate('', xy=(7.25, 1.15), xytext=(2.7, 2.0), arrowprops=nok)
+ax.legend(handles=[Line2D([], [], color='black', lw=1.1, ls='-', label=T['l1']), Line2D([], [], color='black', lw=1.1, ls=KES, label=T['l2']),
+                   Line2D([], [], color='gray', lw=0.8, ls=':', label=T['l3'])],
+          loc='upper right', bbox_to_anchor=(1.0, 1.0), fontsize=6.6, frameon=False, handlelength=2.6, borderaxespad=0.2)
 ax.text(5.0, 0.12, T['kont'], ha='center', va='center', fontsize=6.6, style='italic')
 plt.tight_layout(); plt.savefig(C/f'sekil1_model_{DIL}.png', dpi=300, facecolor='white'); plt.close()
 # Sekil 2

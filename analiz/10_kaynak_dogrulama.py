@@ -65,7 +65,10 @@ from sentez import KANIT, YAZILIM, YONTEM, LIT, alinti
 
 def notlar(r):
     n = []
-    if r.get('sayfa') and '-' not in str(r['sayfa']): n.append(f"Crossref yalnız başlangıç sayfasını veriyor ({r['sayfa']}), künyede bu biçimiyle yer aldı")
+    if r.get('sayfa') and '-' not in str(r['sayfa']):
+        tam = K.SAYFA_DUZELTME.get(r.get('doi'))
+        if tam: n.append(f"Crossref yalnız başlangıç sayfasını veriyor ({r['sayfa']}), sayfa aralığı ({tam.replace('-', '–')}) Semantic Scholar kaydından tamamlandı")
+        else: n.append(f"Crossref yalnız başlangıç sayfasını veriyor ({r['sayfa']}), künyede bu biçimiyle yer aldı")
     if not r.get('sayfa') and r.get('makale_no'): n.append(f"Sayfa yerine makale numarası ({r['makale_no']})")
     if any(a and a.upper() == a and len(a) > 1 for a in r.get('yazar_soyad', [])): n.append('Crossref soyadları büyük harfle kayıtlı, APA biçimine göre küçük harfe çevrildi')
     if r.get('baslik') and r['baslik'].upper() == r['baslik']: n.append('Başlık büyük harfle kayıtlı, cümle düzenine çevrildi')

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Ana analizler: betimsel tablolar, sirket x yil sabitli dogrusal olasilik modelleri, gecikme uzerinden aracilik ayristirmasi,
-H3 duzenleyici modeli ve tercil ayrintilari, arac degisken tahmini (birlesik ve kanal ici), Oster duyarlilik siniri,
-hucre ici karsilastirma ve saglamlik kontrolleri R1-R5, R9-R12.
+H3 duzenleyici modeli ve tercil ayrintilari, arac degisken tahmini (birlesik ve kanal ici), Oster duyarlilik siniri
+(Rmax duyarliligi ile), hucre ici karsilastirma ve saglamlik kontrolleri R1-R5, R9-R12.
 Cikti: cikti/sonuclar_ara.json (06b, 06c ve 06d bu dosyayi tamamlar)"""
 import pandas as pd, numpy as np, json, warnings, time, gc
 from scipy import stats
@@ -48,18 +48,24 @@ for v in ['aracili', 'kurumlar']:
     ind = a*b; se = float(np.sqrt(b*b*sa*sa + a*a*sb*sb)); z = ind/se
     AR[v] = {'toplam': M['M1'][v]['b'], 'dogrudan': M['M2'][v]['b'], 'dolayli': ind, 'dolayli_se': se, 'dolayli_p': float(2*stats.norm.sf(abs(z))),
              'dolayli_ci': [ind-1.96*se, ind+1.96*se], 'pay': ind/M['M1'][v]['b'] if M['M1'][v]['b'] else None,
-             'denklik_farki': M['M1'][v]['b'] - (M['M2'][v]['b'] + ind)}
+             'denklik_farki': M['M1'][v]['b'] - (M['M2'][v]['b'] + ind),
+             # gecikme log-dogrusal terim yerine kategorilerle (M2k) denetlendiginde toplam farktaki azalma payi
+             'pay_kategorik': (M['M1'][v]['b'] - M['M2k'][v]['b'])/M['M1'][v]['b'] if M['M1'][v]['b'] else None}
 R['aracilik'] = AR
 print('ana modeller', time.time()-t0, flush=True); kaydet()
 # ---------------- H3: sirketin onceki yil telafi egilimi
 H = A[A.onceki_telafi.notna()].copy()
 w = H.onceki_telafi; H['z_yetki'] = (w - w.mean())/w.std()
 R['h3_orneklem'] = {'n': len(H), 'sirket': int(H.sirket.nunique()), 'onceki_ort': float(w.mean()), 'onceki_ss': float(w.std()),
-                    'onceki_p25': float(w.quantile(.25)), 'onceki_p75': float(w.quantile(.75))}
+                    'onceki_p25': float(w.quantile(.25)), 'onceki_p75': float(w.quantile(.75)),
+                    # ana orneklemden dusen kayitlar: 2017'de alinanlar (onceki yil olcusu yok) ve onceki yil 30 sikayet esiginin altindaki sirket-yillar
+                    'dusen': int(len(A) - len(H)), 'dusen_2017': int((A.onceki_telafi.isna() & (A.yil.astype(int) == 2017)).sum()),
+                    'dusen_esik': int((A.onceki_telafi.isna() & (A.yil.astype(int) > 2017)).sum())}
 H['ar_z'] = H.aracili*H.z_yetki; H['ku_z'] = H.kurumlar*H.z_yetki; H['ge_z'] = H.gec_log*H.z_yetki
 G3 = G + ['z_yetki','ar_z','ku_z','ge_z']
 F3 = f'telafi ~ aracili + kurumlar + gec_log + ar_z + ku_z + ge_z + {KONT} | {FE}'
 M['M3b'] = tid(fe(F3, H), G3)
+M['M3b_iki_yonlu_gun'] = tid(fe(F3, H, {'CRV1': 'sirket+dr_kod'}), G3)   # sirket + alinma gunu iki yonlu kumeleme
 # tercillere gore yol farki ve tercil ayrintilari (onceki yil ortalamasi, cari yil ortalamasi, dogrudan yol ortalamasi)
 # Terciller sikayet sayisi bakimindan esittir ve sirket-yil bolunmez: sirket-yillar egilime gore siralanir, birikimli sikayet payinin orta noktasi tercili belirler
 sy = H.groupby('sirket_yil', observed=True).onceki_telafi.agg(['first', 'size']).sort_values('first', kind='stable')
@@ -79,9 +85,14 @@ z = (o['b']-y['b'])/np.sqrt(o['se']**2 + y['se']**2); M['terc_orta_yuksek'] = {'
 # H3 saglamlik: taban etkisine karsi dusuk tercil ve %5 alti egilim disarida, birakilan urun disi (LOO) egilim
 M['M3_dusuk_haric'] = tid(fe(F3, H[H.terc!='Düşük']), G3)
 M['M3_5alti_haric'] = tid(fe(F3, H[H.onceki_telafi >= 0.05]), G3)
+# LOO olcusu sikayetin kendi urun ailesini disarida biraktigi icin sirket x yil icinde urun ailesine gore degisir: ana terimi
+# sirket x yil sabitince sogurulmaz ve modele ayrica girer (F3L). Olcu, tanimli oldugu orneklem icinde standartlastirilir.
 L = H[H.onceki_telafi_loo.notna()].copy(); wl = L.onceki_telafi_loo; L['z_yetki'] = (wl - wl.mean())/wl.std()
 L['ar_z'] = L.aracili*L.z_yetki; L['ku_z'] = L.kurumlar*L.z_yetki; L['ge_z'] = L.gec_log*L.z_yetki
-M['M3_loo'] = tid(fe(F3, L), G3); M['M3_loo']['_rho_loo'] = float(np.corrcoef(L.onceki_telafi, L.onceki_telafi_loo)[0, 1])
+F3L = f'telafi ~ aracili + kurumlar + gec_log + z_yetki + ar_z + ku_z + ge_z + {KONT} | {FE}'
+M['M3_loo'] = tid(fe(F3L, L), G3)
+M['M3_loo'].update(_rho_loo=float(np.corrcoef(L.onceki_telafi, L.onceki_telafi_loo)[0, 1]), _n_tanimli=int(len(L)), _n_tanimsiz=int(len(H) - len(L)),
+                   _olcu_ort=float(wl.mean()), _olcu_ss=float(wl.std()))
 R['modeller'] = M
 del H, L; gc.collect(); kaydet()
 print('H3', time.time()-t0, flush=True)
@@ -112,6 +123,7 @@ E['ols_ayni_orneklem'] = E['birlesik']['ols']; E['iv_orneklem_n'] = len(S); E['i
 # delta, Oster (2019) orantili secim kestiricisinin kapali cozumudur (hedef katsayi 0, Rmax = 1,3 x tam model R2).
 # sigma_xx degiskenin kisitli modeldeki diger terimlerden, t_x tam modeldeki butun terimlerden arindirilmis varyansidir.
 # delta_yaklasik dogrusal yaklasimdir ve yalnizca karsilastirma icin tutulur.
+# delta_rmax: Rmax = c x tam model R2 (c = 1,3, 1,5 ve 2) ile Rmax = 1 icin ayni kestirici (duyarlilik).
 def oster_yaklasik(b0, r0, b1, r1, rmax):
     return b1*(r1-r0)/((b0-b1)*(rmax-r1)) if (b0-b1)!=0 else None
 def oster(b0, r0, b1, r1, rmax, syy, sxx, tx):
@@ -132,8 +144,14 @@ for hedef, v, diger, ((k0, r0), (k1, r1)) in [('oster','aracili','kurumlar',O1),
     b0, b1, rmax = k0[v], k1[v], min(1, 1.3*r1)
     sxx, tx = artik_var(f'{v} ~ {diger} | ay + hgun'), artik_var(f'{v} ~ {diger} + {KONT} | {FE}')
     E[hedef][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': rmax, 'sigma_yy': SYY, 'sigma_xx': sxx, 't_x': tx,
-                   'delta': oster(b0, r0, b1, r1, rmax, SYY, sxx, tx), 'delta_yaklasik': oster_yaklasik(b0, r0, b1, r1, rmax)}
+                   'delta': oster(b0, r0, b1, r1, rmax, SYY, sxx, tx), 'delta_yaklasik': oster_yaklasik(b0, r0, b1, r1, rmax),
+                   'delta_rmax': {ad: oster(b0, r0, b1, r1, rm, SYY, sxx, tx)
+                                  for ad, rm in [('1.3', min(1, 1.3*r1)), ('1.5', min(1, 1.5*r1)), ('2', min(1, 2*r1)), ('rmax_1', 1.0)]}}
     print('oster', hedef, v, E[hedef][v]['delta'], E[hedef][v]['delta_yaklasik'], flush=True)
+# R2 artisinin kaynagi: kontrol degiskenleri olmadan yalnizca ana kurgunun sabit etkileriyle kurulan modelin R2 degeri ve yol katsayilari
+k_s, r_s = olc(f'telafi ~ aracili + kurumlar | {FE}')
+E['oster_sabit'] = {'r2_yalniz_sabit': r_s, 'b_yalniz_sabit': {v: k_s[v] for v in ('aracili', 'kurumlar')}, 'r2_kisitli_M1': O1[0][1], 'r2_tam_M1': O1[1][1],
+                    'sabit_pay': (r_s - O1[0][1])/(O1[1][1] - O1[0][1])}
 # hucre ici karsilastirma: sirket x urun-konu x ay
 A['hucre'] = (A.sirket.astype(str)+'|'+A.urun_konu.astype(str)+'|'+A.ay.astype(str))
 hh = A.groupby('hucre').yol.transform('nunique'); C = A[hh>1].copy(); C['hucre'] = C.hucre.astype('category')
@@ -147,6 +165,10 @@ F2 = f'telafi ~ aracili + kurumlar + gec_log + {KONT}'
 SG['R1_sirket_FE'] = tid(fe(f'{F2} | {FE_S}', A), G)
 SG['R1_sirket_FE_M1'] = tid(fe(f'telafi ~ aracili + kurumlar + {KONT} | {FE_S}', A), G)
 SG['R2_iki_yonlu_kume'] = tid(fe(f'{F2} | {FE}', A, {'CRV1':'sirket+ay'}), G)
+# R2b: sirket + alinma gunu iki yonlu kumeleme (ayni gun alinan sikayetlerin ortak sokuna karsi). M3 karsiligi modeller['M3b_iki_yonlu_gun'].
+GUN = {'CRV1': 'sirket+dr_kod'}
+SG['R2b_iki_yonlu_gun'] = {'M1': tid(fe(f'telafi ~ aracili + kurumlar + {KONT} | {FE}', A, GUN), G), 'M2': tid(fe(f'{F2} | {FE}', A, GUN), G),
+                           'M2k': tid(fe(f'telafi ~ aracili + kurumlar + g1 + g2_3 + g4_7 + g8p + {KONT} | {FE}', A, GUN), G)}
 buyuk5 = A.sirket.value_counts().index[:5]
 SG['R3_ilk5_sirket_haric'] = tid(fe(f'{F2} | {FE}', A[~A.sirket.isin(buyuk5)]), G)
 SG['R3_ilk5_adlar'] = [str(x) for x in buyuk5]
