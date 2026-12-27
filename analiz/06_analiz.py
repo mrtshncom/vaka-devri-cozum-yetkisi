@@ -109,16 +109,31 @@ E['kuyruk'] = arac(S, 'kuyruk', ' + kurumlar', 'kuyruk')
 for k in ['ilk_asama', 'indirgenmis', 'iv']: E[k] = E['birlesik'][k]
 E['ols_ayni_orneklem'] = E['birlesik']['ols']; E['iv_orneklem_n'] = len(S); E['ilk_asama']['F'] = E['birlesik']['ilk_asama']['F_kume']
 # Oster delta: kisitli model yalnizca ay ve haftanin gunu sabiti. H1 icin M1 (gecikmesiz), H2 icin M2 kurgusu. R2 toplam aciklama oranidir.
-def oster(b0, r0, b1, r1, rmax):
+# delta, Oster (2019) orantili secim kestiricisinin kapali cozumudur (hedef katsayi 0, Rmax = 1,3 x tam model R2).
+# sigma_xx degiskenin kisitli modeldeki diger terimlerden, t_x tam modeldeki butun terimlerden arindirilmis varyansidir.
+# delta_yaklasik dogrusal yaklasimdir ve yalnizca karsilastirma icin tutulur.
+def oster_yaklasik(b0, r0, b1, r1, rmax):
     return b1*(r1-r0)/((b0-b1)*(rmax-r1)) if (b0-b1)!=0 else None
+def oster(b0, r0, b1, r1, rmax, syy, sxx, tx):
+    a, c, d = (r1-r0)*syy, (rmax-r1)*syy, b0-b1
+    pay = b1*a*tx + b1*sxx*tx*d**2 + 2*b1**2*tx*d*sxx + b1**3*(tx*sxx - tx**2)
+    payda = c*d*sxx + b1*c*(sxx - tx) + b1**2*tx*d*sxx + b1**3*(tx*sxx - tx**2)
+    return pay/payda if payda != 0 else None
 def olc(f):      # yalnizca katsayilar ve R2 tutulur, model nesnesi bellekten birakilir
     m = fe(f, A); return {v: float(b) for v, b in m.coef().items()}, float(m._r2)
+def artik_var(f):  # bagimli degiskenin model artiklarinin varyansi
+    m = fe(f, A); v = float(np.var(np.asarray(m.resid()), ddof=1)); del m; gc.collect(); return v
 O1 = (olc('telafi ~ aracili + kurumlar | ay + hgun'), olc(f'telafi ~ aracili + kurumlar + {KONT} | {FE}'))
 O2 = (olc('telafi ~ aracili + kurumlar + gec_log | ay + hgun'), olc(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}'))
+SYY = float(A.telafi.astype(float).var())
 E['oster'] = {}; E['oster_m2'] = {}      # oster_m2: yol katsayilari icin gecikme denetimli kurgu (karsilastirma)
-for hedef, v, ((k0, r0), (k1, r1)) in [('oster','aracili',O1), ('oster','kurumlar',O1), ('oster','gec_log',O2), ('oster_m2','aracili',O2), ('oster_m2','kurumlar',O2)]:
-    b0, b1 = k0[v], k1[v]
-    E[hedef][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': min(1, 1.3*r1), 'delta': oster(b0, r0, b1, r1, min(1, 1.3*r1))}
+for hedef, v, diger, ((k0, r0), (k1, r1)) in [('oster','aracili','kurumlar',O1), ('oster','kurumlar','aracili',O1), ('oster','gec_log','aracili + kurumlar',O2),
+                                              ('oster_m2','aracili','kurumlar + gec_log',O2), ('oster_m2','kurumlar','aracili + gec_log',O2)]:
+    b0, b1, rmax = k0[v], k1[v], min(1, 1.3*r1)
+    sxx, tx = artik_var(f'{v} ~ {diger} | ay + hgun'), artik_var(f'{v} ~ {diger} + {KONT} | {FE}')
+    E[hedef][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': rmax, 'sigma_yy': SYY, 'sigma_xx': sxx, 't_x': tx,
+                   'delta': oster(b0, r0, b1, r1, rmax, SYY, sxx, tx), 'delta_yaklasik': oster_yaklasik(b0, r0, b1, r1, rmax)}
+    print('oster', hedef, v, E[hedef][v]['delta'], E[hedef][v]['delta_yaklasik'], flush=True)
 # hucre ici karsilastirma: sirket x urun-konu x ay
 A['hucre'] = (A.sirket.astype(str)+'|'+A.urun_konu.astype(str)+'|'+A.ay.astype(str))
 hh = A.groupby('hucre').yol.transform('nunique'); C = A[hh>1].copy(); C['hucre'] = C.hucre.astype('category')
