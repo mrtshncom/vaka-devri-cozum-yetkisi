@@ -43,17 +43,23 @@ alan = [("Date received","date_received"),("Product","product"),("Sub-product","
 say = {a[0]:[0,0] for a in alan}; bulunamayan = 0; uyusmaz = []
 KF = ARA/'kayitlar.jsonl'; onceki = {}
 if KF.exists():
-    for l in open(KF): d = json.loads(l); onceki[d['id']] = d['j']
+    for l in open(KF):
+        d = json.loads(l)
+        if d['j'] is not None: onceki[d['id']] = d['j']   # basarisiz istekler (None) onbellege alinmaz; yeniden denenir
 with open(KF, 'a') as fk:
     for i, cid in enumerate(orn):
         if cid in onceki: continue
-        j = get(B + str(cid)); time.sleep(0.4); onceki[cid] = j
+        j = get(B + str(cid)); time.sleep(0.4)
+        if j is None: log('istek basarisiz, bu kayit sonraki calistirmada yeniden denenir', cid); continue
+        onceki[cid] = j
         fk.write(json.dumps({'id': cid, 'j': j}) + '\n'); fk.flush()
         if i % 100 == 0: log('kayit', i)
-yanit = [(cid, onceki[cid]) for cid in orn]
+yanit = [(cid, onceki.get(cid)) for cid in orn]
 log('kayit sorgulari bitti', len(yanit))
+basarisiz = 0
 for cid, j in yanit:
-    if not j or j['hits']['total']['value'] == 0: bulunamayan += 1; continue
+    if j is None: basarisiz += 1; continue
+    if j['hits']['total']['value'] == 0: bulunamayan += 1; continue
     s = j['hits']['hits'][0]['_source']; r = satir[cid]
     for k,(fa, aa) in enumerate(alan):
         v = s.get(aa); v = '' if v is None else str(v)
@@ -61,7 +67,7 @@ for cid, j in yanit:
         f = '' if r[k] is None else str(r[k])
         ok = (v == f); say[fa][0] += ok; say[fa][1] += 1
         if not ok and len(uyusmaz) < 50: uyusmaz.append({'id':cid,'alan':fa,'dosya':f,'api':v})
-sonuc['orneklem_n'] = len(orn); sonuc['api_bulunamayan'] = bulunamayan
+sonuc['orneklem_n'] = len(orn); sonuc['api_bulunamayan'] = bulunamayan; sonuc['api_basarisiz'] = basarisiz
 sonuc['alan_eslesme'] = {k:{'eslesen':v[0],'toplam':v[1],'oran':v[0]/v[1] if v[1] else None} for k,v in say.items()}
 sonuc['uyusmaz_ornekler'] = uyusmaz
 json.dump(sonuc, open(OUT/f"gerceklik_api_{sonuc['kontrol_zamani_utc'][:10]}.json",'w'), ensure_ascii=False, indent=1)
