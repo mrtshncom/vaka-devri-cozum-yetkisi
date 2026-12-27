@@ -31,12 +31,14 @@ def indir(q):
         p = {'query.bibliographic': q, 'filter': f'type:journal-article,from-pub-date:{BAS},until-pub-date:{SON}',
              'rows': 100, 'cursor': imlec, 'sort': 'score', 'order': 'desc',
              'select': 'DOI,title,container-title,published,author,abstract,type,is-referenced-by-count,issued'}
+        r = None
         for k in range(6):
             try:
                 r = S.get('https://api.crossref.org/works', params=p, timeout=90)
                 if r.status_code == 200: break
             except requests.RequestException: pass
             time.sleep(2**k)
+        if r is None or r.status_code != 200: raise RuntimeError(f'Crossref yanit vermedi: {q}')
         m = r.json()['message']; top = m['total-results']
         if not m['items']: break
         kay += m['items']; imlec = m['next-cursor']; time.sleep(0.5)

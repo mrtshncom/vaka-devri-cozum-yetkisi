@@ -1303,8 +1303,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1317,8 +1317,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1388,8 +1388,8 @@
      ]
     },
     "_n": 143722,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1402,8 +1402,8 @@
      ]
     },
     "_n": 143722,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1464,8 +1464,8 @@
      ]
     },
     "_n": 123954,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1478,8 +1478,8 @@
      ]
     },
     "_n": 123954,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1549,8 +1549,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1563,8 +1563,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1643,8 +1643,8 @@
     ]
    },
    "_n": 270042,
-   "_r2": NaN,
-   "_r2_within": NaN
+   "_r2": null,
+   "_r2_within": null
   },
   "ols_ayni_orneklem": {
    "gec_log": {
@@ -3150,7 +3150,7 @@
    "red": true
   }
  },
- "sure_06b_sn": 221.18552684783936,
+ "sure_06b_sn": 245.07157468795776,
  "ppml": {
   "M2": {
    "aracili": {
@@ -3184,8 +3184,8 @@
     "goreli": -0.03304160753804486
    },
    "_n": 1875015,
-   "_r2": NaN,
-   "_r2_within": NaN
+   "_r2": null,
+   "_r2_within": null
   },
   "M3": {
    "aracili": {
@@ -3249,8 +3249,8 @@
     "goreli": 0.0018137682279786294
    },
    "_n": 1761692,
-   "_r2": NaN,
-   "_r2_within": NaN
+   "_r2": null,
+   "_r2_within": null
   }
  }
 }

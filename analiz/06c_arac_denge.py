@@ -7,7 +7,7 @@
 Girdi ve cikti: cikti/sonuclar.json (icsellik altina 'denge', 'denge_kanal_ici', 'denge_kuyruk' ve plasebo alanlari eklenir)."""
 import json, warnings
 warnings.filterwarnings('ignore')
-from ortak import KOK, ANA, oku, hazirla, FE, KONT, tid, fe
+from ortak import KOK, ANA, oku, hazirla, FE, KONT, tid, fe, temiz
 R = json.load(open(KOK/'cikti'/'sonuclar.json'))
 A = hazirla(oku(ANA))
 S = A[A.yol != 'Doğrudan'].copy()
@@ -30,5 +30,5 @@ m = fe(f'telafi ~ tatil_yakin + {KONT} | {FE}', P)
 R['icsellik']['plasebo_dogrudan'] = dict(tid(m, ['tatil_yakin'])['tatil_yakin'], n=int(m._N), n_ham=int(len(P)))
 m = fe(f'gec_log ~ tatil_yakin + {KONT} | {FE}', P)
 R['icsellik']['plasebo_gecikme_dogrudan'] = dict(tid(m, ['tatil_yakin'])['tatil_yakin'], n=int(m._N), F=float(m.tidy().loc['tatil_yakin', 't value']**2))
-json.dump(R, open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(temiz(R), open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps({k: R['icsellik'][k] for k in ('denge', 'denge_kanal_ici', 'denge_kuyruk', 'plasebo_dogrudan', 'plasebo_gecikme_dogrudan')}, ensure_ascii=False, indent=1))

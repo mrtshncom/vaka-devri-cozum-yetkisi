@@ -1303,8 +1303,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1317,8 +1317,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1388,8 +1388,8 @@
      ]
     },
     "_n": 143722,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1402,8 +1402,8 @@
      ]
     },
     "_n": 143722,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1464,8 +1464,8 @@
      ]
     },
     "_n": 123954,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1478,8 +1478,8 @@
      ]
     },
     "_n": 123954,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1549,8 +1549,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "iv_iki_yonlu": {
     "gec_log": {
@@ -1563,8 +1563,8 @@
      ]
     },
     "_n": 270042,
-    "_r2": NaN,
-    "_r2_within": NaN
+    "_r2": null,
+    "_r2_within": null
    },
    "ols": {
     "gec_log": {
@@ -1643,8 +1643,8 @@
     ]
    },
    "_n": 270042,
-   "_r2": NaN,
-   "_r2_within": NaN
+   "_r2": null,
+   "_r2_within": null
   },
   "ols_ayni_orneklem": {
    "gec_log": {

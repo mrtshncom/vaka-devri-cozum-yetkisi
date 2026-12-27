@@ -22,6 +22,7 @@ ARA = OUT/'api_ara'; ARA.mkdir(exist_ok=True)  # ara kayit: kesilen calisma kald
 def log(*a): print(*a, flush=True)
 sonuc = {'kontrol_zamani_utc': dt.datetime.now(dt.UTC).isoformat(timespec='seconds')}
 meta = get(B, {'size':0,'no_aggs':'true'})
+if meta is None: raise SystemExit('CFPB arayuzu yanit vermedi; betik yeniden calistirilabilir, onbellek kaldigi yerden surer')
 sonuc['api_toplam'] = meta['_meta']['total_record_count']; sonuc['api_last_updated'] = meta['_meta']['last_updated']
 sonuc['dosya_toplam'] = con.execute("select count(*) from c").fetchone()[0]
 # aylik sayilar
@@ -63,5 +64,5 @@ for cid, j in yanit:
 sonuc['orneklem_n'] = len(orn); sonuc['api_bulunamayan'] = bulunamayan
 sonuc['alan_eslesme'] = {k:{'eslesen':v[0],'toplam':v[1],'oran':v[0]/v[1] if v[1] else None} for k,v in say.items()}
 sonuc['uyusmaz_ornekler'] = uyusmaz
-json.dump(sonuc, open(OUT/'gerceklik_api.json','w'), ensure_ascii=False, indent=1)
+json.dump(sonuc, open(OUT/f"gerceklik_api_{sonuc['kontrol_zamani_utc'][:10]}.json",'w'), ensure_ascii=False, indent=1)
 print(json.dumps({k:v for k,v in sonuc.items() if k not in ('aylik',)}, ensure_ascii=False, indent=1)[:4000])

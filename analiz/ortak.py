@@ -1,10 +1,16 @@
 # -*- coding: utf-8 -*-
 """06, 06b, 06c ve 06d betiklerinin ortak islevleri: veri okuma, degisken uretimi, model sarmalayicisi.
 Sabit etkiler tum modellerde ardisik izdusum yontemiyle (MapDemeaner) arindirilir."""
-import pandas as pd, numpy as np, pyfixest as pf, duckdb, pathlib
+import pandas as pd, numpy as np, pyfixest as pf, duckdb, pathlib, math
 from pandas.tseries.holiday import USFederalHolidayCalendar
 KOK = pathlib.Path(__file__).resolve().parent.parent
 TOHUM = 20261126
+def temiz(o):
+    """NaN ve sonsuz sayilari null yapar: JSON standardina uygun cikti. Ornek: IV ve PPML modellerinde R2 tanimsizdir."""
+    if isinstance(o, dict): return {k: temiz(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)): return [temiz(v) for v in o]
+    if isinstance(o, float) and not math.isfinite(o): return None
+    return o
 ANA = "urun_ailesi<>'Kredi raporlama' and yanit not in ('In progress','Untimely response','')"
 def oku(kosul):
     """Satir sirasi sikayet numarasina gore sabitlenir: rastgele alt orneklemler ve tercil siralamasi her calistirmada ayni olur."""

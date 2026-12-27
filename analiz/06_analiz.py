@@ -6,10 +6,10 @@ Cikti: cikti/sonuclar_ara.json (06b, 06c ve 06d bu dosyayi tamamlar)"""
 import pandas as pd, numpy as np, json, warnings, time, gc
 from scipy import stats
 warnings.filterwarnings('ignore')
-from ortak import KOK, TOHUM, ANA, oku, hazirla, FE, FE_S, KONT, tid, fe
+from ortak import KOK, TOHUM, ANA, oku, hazirla, FE, FE_S, KONT, tid, fe, temiz
 R = {}
 t0 = time.time()
-def kaydet(): json.dump(R, open(KOK/'cikti'/'sonuclar_ara.json','w'), ensure_ascii=False, indent=1, default=float)
+def kaydet(): json.dump(temiz(R), open(KOK/'cikti'/'sonuclar_ara.json','w'), ensure_ascii=False, indent=1, default=float)
 # ---------------- Ana orneklem
 A = hazirla(oku(ANA))
 R['orneklem'] = {'n': len(A), 'sirket': int(A.sirket.nunique()), 'konu': int(A.urun_konu.nunique()), 'eyalet': int(A.eyalet.nunique()), 'ay': int(A.ay.nunique()),

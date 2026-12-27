@@ -30,7 +30,7 @@ Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer 
 | Betik | İşlev | Çıktı |
 |---|---|---|
 | `analiz/parquet_yap.py` | Zip dosyasını değiştirmeden okur, Parquet biçimine çevirir, SHA-256 özetini yazar | `veri/complaints.parquet`, `cikti/zip_sha256.txt` |
-| `analiz/01_gerceklik_api.py` | Toplam ve aylık kayıt sayılarını ve rastgele 2.000 kaydın 14 değişkenini CFPB arayüzüyle karşılaştırır | `cikti/gerceklik_api.json` |
+| `analiz/01_gerceklik_api.py` | Toplam ve aylık kayıt sayılarını ve rastgele 2.000 kaydın 14 değişkenini CFPB arayüzüyle karşılaştırır | `cikti/gerceklik_api_<tarih>.json` (26 Kasım 2026 anlık görüntüsü `cikti/gerceklik_api_2026-11-26.json`) |
 | `analiz/02_gerceklik_ic.py` | İç tutarlılık ve doğal kayıt izi testleri (sentetik veri sınaması) | `cikti/gerceklik_ic.json` |
 | `analiz/02b_yillik_sayim.py` | Yıllara göre kayıt sayısı ve kredi sicili payı | `cikti/yillik_sayim.json` |
 | `analiz/03_literatur_tarama.py` | Crossref taraması (17 sorgu, her sorguda ilk 100 kayıt) | `literatur/ham/`, `literatur/sorgular.csv` |
@@ -41,7 +41,7 @@ Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer 
 | `analiz/06b_ek_saglamlik.py` | R7 lojistik model ortalama marjinal etkileri (%10 rastgele alt örneklem, en büyük 50 şirket, ürün-konu ve yıl kuklaları), R8 alt örneklem kararlılığı, ürün ailesi ayrışması (en az 20.000 şikâyetli aileler), Benjamini-Hochberg düzeltmesi | `cikti/sonuclar.json` |
 | `analiz/06c_arac_denge.py` | Araç değişkenin denge ve plasebo sınamaları | `cikti/sonuclar.json` (ek alanlar) |
 | `analiz/06d_ppml.py` | Göreli ölçekte Poisson sözde en çok olabilirlik (PPML) modelleri | `cikti/sonuclar.json` (ppml alanı) |
-| `analiz/07_kredi_raporlama.py` | Sağlamlık R6: kredi sicili ürünleri dahil | `cikti/saglamlik_R6.json` |
+| `analiz/07_kredi_raporlama.py` | Sağlamlık R6: kredi sicili ürünleri dahil. Yaklaşık 14 GB bellek ister, bu nedenle diğer ağır betiklerle aynı anda çalıştırılmamalıdır | `cikti/saglamlik_R6.json` |
 | `analiz/08_sekiller.py` | Şekil 1 ve Şekil 2 (gri tonlu) | `cikti/sekil1_model_tr.png`, `cikti/sekil2_tahmin_tr.png` |
 | `analiz/09_guc_simulasyonu.py` | 2 × 2 senaryo deneyi için Monte Carlo güç simülasyonu (varsayımsal oranlar, gözlenmiş veri değildir) | `cikti/guc_simulasyonu.json` |
 | `analiz/10_kaynak_dogrulama.py` | Kaynakların Crossref'te yeniden doğrulanması ve özetle alıntı eşleşmesi | `cikti/kaynak_dogrulama.json`, `cikti/kaynak_dogrulama_raporu.md`, `cikti/kaynak_kanit.csv` |

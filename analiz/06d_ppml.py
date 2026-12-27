@@ -5,7 +5,7 @@ exp(b) - 1 goreli degisimi verir. Tumu sifir olan sabit etki hucreleri tahminden
 Girdi ve cikti: cikti/sonuclar.json ('ppml' alani)."""
 import json, warnings, time, numpy as np, pyfixest as pf
 warnings.filterwarnings('ignore')
-from ortak import KOK, ANA, oku, hazirla, FE, KONT, tid, DEMEAN
+from ortak import KOK, ANA, oku, hazirla, FE, KONT, tid, DEMEAN, temiz
 t0 = time.time()
 R = json.load(open(KOK/'cikti'/'sonuclar.json'))
 A = hazirla(oku(ANA))
@@ -21,5 +21,5 @@ for k in P:
     for v, x in P[k].items():
         if isinstance(x, dict): x['goreli'] = float(np.exp(x['b']) - 1)
 R['ppml'] = P
-json.dump(R, open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(temiz(R), open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(P, indent=1))

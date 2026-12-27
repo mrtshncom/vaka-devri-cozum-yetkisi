@@ -7,7 +7,7 @@ import statsmodels.api as sm
 from statsmodels.stats.multitest import multipletests
 from scipy import stats
 warnings.filterwarnings('ignore')
-from ortak import KOK, TOHUM, ANA, oku, hazirla, FE, KONT, tid, fe
+from ortak import KOK, TOHUM, ANA, oku, hazirla, FE, KONT, tid, fe, temiz
 t0 = time.time()
 R = json.load(open(KOK/'cikti'/'sonuclar_ara.json'))
 SG = R['saglamlik']
@@ -69,5 +69,5 @@ ail = {'H1a_aracili': M['M1']['aracili']['p'], 'H1b_kurumlar': M['M1']['kurumlar
 rej, padj, _, _ = multipletests(list(ail.values()), method='fdr_bh')
 R['bh'] = {k: {'p': v, 'p_bh': float(q), 'red': bool(r)} for (k, v), q, r in zip(ail.items(), padj, rej)}
 R['sure_06b_sn'] = time.time()-t0
-json.dump(R, open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1, default=float)
+json.dump(temiz(R), open(KOK/'cikti'/'sonuclar.json', 'w'), ensure_ascii=False, indent=1, default=float)
 print('bitti', R['sure_06b_sn'])
