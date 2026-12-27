@@ -1,6 +1,6 @@
 # Kaynak doğrulama raporu
 
-Denetim zamanı (UTC): 2026-12-27T09:41:47+00:00
+Denetim zamanı (UTC): 2026-12-27T12:24:52+00:00
 
 Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıf cümlelerinin özetle eşleşmesi kaynak_kanit.csv dosyasında birebir alıntıyla denetlendi.
 

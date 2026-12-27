@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""2x2 temsilci duzeyi senaryo deneyi icin Monte Carlo guc simulasyonu (deney protokolu, Ek-5).
+"""2x2 temsilci duzeyi senaryo deneyi icin Monte Carlo guc simulasyonu (makale bolum 5.3).
 Bu betik VARSAYIMSAL oranlarla calisir. Uretilen sayilar gozlenmis veri degildir, yalnizca orneklem planlamasina yarar.
 Katilimcilar musteri temsilcisi rolundedir. Birincil sonuc: devredilen vakada telafi onayi (0/1).
 Kosullar: A = devredilen vaka bilgisinin eksiksizligi (0 = kodlanmis ozet, 1 = yapilandirilmis tam anlati),

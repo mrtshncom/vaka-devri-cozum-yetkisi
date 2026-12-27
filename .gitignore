@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 cikti/api_ara/
 cikti/*.log
+.tmp/

@@ -23,6 +23,8 @@ bash calistir.sh --literatur  # ek olarak literatür taramasını ve kaynak indi
 bash calistir.sh --ek         # yalnızca sonradan eklenen kaynakları (literatur/ek_doi.txt) indirir
 ```
 
+Betikler sırayla çalıştırılmalıdır. 16 GB bellekli bir bilgisayarda sınanmıştır. En yüksek bellek kullanımı `04` adımında yaklaşık 11 GB, `06` adımında 10 GB, `07` adımında 8 GB'dir.
+
 Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer ve kesilirse kaldığı yerden devam eder), `03`, `03b`, `05` (Crossref ve OpenAlex) ve `10` (Crossref). Literatür adımları yeniden çalıştırıldığında arama motorlarının o günkü sonuçlarını indirir. Çalışmadaki tarama kayıtları 26 Kasım 2026 tarihlidir, 27 Aralık 2026 tarihli hedefli sorguyla eklenen beş kaynak `literatur/ek_doi.txt` dosyasında listelenmiştir.
 
 ## Betikler
@@ -41,7 +43,7 @@ Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer 
 | `analiz/06b_ek_saglamlik.py` | R7 lojistik model ortalama marjinal etkileri (%10 rastgele alt örneklem, en büyük 50 şirket, ürün-konu ve yıl kuklaları), R8 alt örneklem kararlılığı, ürün ailesi ayrışması (en az 20.000 şikâyetli aileler), Benjamini-Hochberg düzeltmesi | `cikti/sonuclar.json` |
 | `analiz/06c_arac_denge.py` | Araç değişkenin denge ve plasebo sınamaları | `cikti/sonuclar.json` (ek alanlar) |
 | `analiz/06d_ppml.py` | Göreli ölçekte Poisson sözde en çok olabilirlik (PPML) modelleri | `cikti/sonuclar.json` (ppml alanı) |
-| `analiz/07_kredi_raporlama.py` | Sağlamlık R6: kredi sicili ürünleri dahil. Yaklaşık 14 GB bellek ister, bu nedenle diğer ağır betiklerle aynı anda çalıştırılmamalıdır | `cikti/saglamlik_R6.json` |
+| `analiz/07_kredi_raporlama.py` | Sağlamlık R6: kredi sicili ürünleri dahil (15,4 milyon şikâyet) | `cikti/saglamlik_R6.json` |
 | `analiz/08_sekiller.py` | Şekil 1 ve Şekil 2 (gri tonlu) | `cikti/sekil1_model_tr.png`, `cikti/sekil2_tahmin_tr.png` |
 | `analiz/09_guc_simulasyonu.py` | 2 × 2 senaryo deneyi için Monte Carlo güç simülasyonu (varsayımsal oranlar, gözlenmiş veri değildir) | `cikti/guc_simulasyonu.json` |
 | `analiz/10_kaynak_dogrulama.py` | Kaynakların Crossref'te yeniden doğrulanması ve özetle alıntı eşleşmesi | `cikti/kaynak_dogrulama.json`, `cikti/kaynak_dogrulama_raporu.md`, `cikti/kaynak_kanit.csv` |

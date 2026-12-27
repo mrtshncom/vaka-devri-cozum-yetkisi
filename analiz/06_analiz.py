@@ -85,7 +85,7 @@ M['M3_loo'] = tid(fe(F3, L), G3); M['M3_loo']['_rho_loo'] = float(np.corrcoef(L.
 R['modeller'] = M
 del H, L; gc.collect(); kaydet()
 print('H3', time.time()-t0, flush=True)
-# ---------------- Icsellik (Tablo 5, Panel B)
+# ---------------- Icsellik (Tablo 5, Panel A)
 E = {}
 S = A[A.yol!='Doğrudan'].copy()
 def arac(d, z, ek, ad):
@@ -141,7 +141,7 @@ E['hucre'] = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | hucre + e
 R['icsellik'] = E
 del S, C, hh; A.drop(columns=['hucre'], inplace=True); gc.collect(); kaydet()
 print('icsellik', time.time()-t0, flush=True)
-# ---------------- Saglamlik (Tablo 5, Panel A)
+# ---------------- Saglamlik (Tablo 5, Panel B)
 SG = {}
 F2 = f'telafi ~ aracili + kurumlar + gec_log + {KONT}'
 SG['R1_sirket_FE'] = tid(fe(f'{F2} | {FE_S}', A), G)
