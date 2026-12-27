@@ -14,8 +14,8 @@ def hazirla(df):
     for ad, k in [('telefon', 'Phone'), ('posta', 'Postal mail'), ('faks', 'Fax'), ('eposta', 'Email')]:
         df[ad] = (df.kanal==k).astype('int8')
     df['parasal_olmayan'] = (df.telafi - df.parasal).astype('int8')
-    df['gec_log'] = np.log1p(df.gecikme.clip(upper=60))
-    kat = pd.cut(df.gecikme, [-1,0,1,3,7,10**6], labels=['g0','g1','g2_3','g4_7','g8p'])
+    df['gec_log'] = np.log1p(df.gecikme.clip(lower=0, upper=60))   # 0-60 gun araligina kirpilir
+    kat = pd.cut(df.gecikme.clip(lower=0), [-1,0,1,3,7,10**6], labels=['g0','g1','g2_3','g4_7','g8p'])
     for k in ['g1','g2_3','g4_7','g8p']: df[k] = (kat==k).astype('int8')
     df['urun_konu'] = df.urun_ailesi+'|'+df.konu
     df['eyalet'] = df.eyalet.fillna('').replace('', 'Bilinmiyor')            # eyalet bilgisi bos kayitlar ayri kategori

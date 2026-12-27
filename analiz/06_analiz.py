@@ -61,7 +61,11 @@ G3 = G + ['z_yetki','ar_z','ku_z','ge_z']
 F3 = f'telafi ~ aracili + kurumlar + gec_log + ar_z + ku_z + ge_z + {KONT} | {FE}'
 M['M3b'] = tid(fe(F3, H), G3)
 # tercillere gore yol farki ve tercil ayrintilari (onceki yil ortalamasi, cari yil ortalamasi, dogrudan yol ortalamasi)
-H['terc'] = pd.qcut(H.groupby('sirket_yil', observed=True).onceki_telafi.transform('first').rank(method='first'), 3, labels=['Düşük','Orta','Yüksek'])
+# Terciller sikayet sayisi bakimindan esittir ve sirket-yil bolunmez: sirket-yillar egilime gore siralanir, birikimli sikayet payinin orta noktasi tercili belirler
+sy = H.groupby('sirket_yil', observed=True).onceki_telafi.agg(['first', 'size']).sort_values('first', kind='stable')
+orta = (sy['size'].cumsum() - sy['size']/2)/sy['size'].sum()
+H['terc'] = H.sirket_yil.map(pd.cut(orta, [0, 1/3, 2/3, 1], labels=['Düşük','Orta','Yüksek']).astype(str))
+H['terc'] = pd.Categorical(H.terc, categories=['Düşük','Orta','Yüksek'], ordered=True)
 M['terc'] = {}
 for k, g in H.groupby('terc', observed=True):
     x = tid(fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', g), G)
@@ -104,14 +108,17 @@ E['kuyruk'] = arac(S, 'kuyruk', ' + kurumlar', 'kuyruk')
 # eski anahtarlar (geriye donuk uyum icin birlesik tahmin)
 for k in ['ilk_asama', 'indirgenmis', 'iv']: E[k] = E['birlesik'][k]
 E['ols_ayni_orneklem'] = E['birlesik']['ols']; E['iv_orneklem_n'] = len(S); E['ilk_asama']['F'] = E['birlesik']['ilk_asama']['F_kume']
-# Oster delta: kisitli model yalnizca ay ve haftanin gunu sabiti, tam model M2 (ana kurgu). R2 toplam aciklama oranidir.
+# Oster delta: kisitli model yalnizca ay ve haftanin gunu sabiti. H1 icin M1 (gecikmesiz), H2 icin M2 kurgusu. R2 toplam aciklama oranidir.
 def oster(b0, r0, b1, r1, rmax):
     return b1*(r1-r0)/((b0-b1)*(rmax-r1)) if (b0-b1)!=0 else None
-m0 = fe('telafi ~ aracili + kurumlar + gec_log | ay + hgun', A); m1 = fe(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}', A)
-E['oster'] = {}
-for v in ['aracili','kurumlar','gec_log']:
-    b0, b1 = float(m0.coef()[v]), float(m1.coef()[v]); r0, r1 = float(m0._r2), float(m1._r2)
-    E['oster'][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': min(1, 1.3*r1), 'delta': oster(b0, r0, b1, r1, min(1, 1.3*r1))}
+def olc(f):      # yalnizca katsayilar ve R2 tutulur, model nesnesi bellekten birakilir
+    m = fe(f, A); return {v: float(b) for v, b in m.coef().items()}, float(m._r2)
+O1 = (olc('telafi ~ aracili + kurumlar | ay + hgun'), olc(f'telafi ~ aracili + kurumlar + {KONT} | {FE}'))
+O2 = (olc('telafi ~ aracili + kurumlar + gec_log | ay + hgun'), olc(f'telafi ~ aracili + kurumlar + gec_log + {KONT} | {FE}'))
+E['oster'] = {}; E['oster_m2'] = {}      # oster_m2: yol katsayilari icin gecikme denetimli kurgu (karsilastirma)
+for hedef, v, ((k0, r0), (k1, r1)) in [('oster','aracili',O1), ('oster','kurumlar',O1), ('oster','gec_log',O2), ('oster_m2','aracili',O2), ('oster_m2','kurumlar',O2)]:
+    b0, b1 = k0[v], k1[v]
+    E[hedef][v] = {'b_kisitli': b0, 'r2_kisitli': r0, 'b_tam': b1, 'r2_tam': r1, 'rmax': min(1, 1.3*r1), 'delta': oster(b0, r0, b1, r1, min(1, 1.3*r1))}
 # hucre ici karsilastirma: sirket x urun-konu x ay
 A['hucre'] = (A.sirket.astype(str)+'|'+A.urun_konu.astype(str)+'|'+A.ay.astype(str))
 hh = A.groupby('hucre').yol.transform('nunique'); C = A[hh>1].copy(); C['hucre'] = C.hucre.astype('category')

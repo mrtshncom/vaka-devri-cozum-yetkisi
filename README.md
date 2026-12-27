@@ -37,7 +37,7 @@ Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer 
 | `analiz/03b_openalex_bulma.py` | OpenAlex ile ek aday bulma (doğrulama Crossref ile yapılır) | `literatur/openalex_bulma.json` |
 | `analiz/04_veri_hazirla.py` | Analiz örneklemini ve değişkenleri kurar | `veri/analiz.parquet` |
 | `analiz/05_kaynak_indir.py` | Aday kaynakların Crossref kayıtlarını ve özetlerini indirir | `literatur/crossref/`, `literatur/ozet/` |
-| `analiz/06_analiz.py` | Betimsel tablolar, şirket × yıl sabitli doğrusal olasılık modelleri (M1, M2, M2k, M3), aracılık ayrıştırması, kanal içi ve birleşik araç değişken tahminleri (tatil yakınlığı, kurum kuyruğu), Oster sınırı, hücre içi model, tercil ve taban etkisi sınamaları, sağlamlık R1-R5 ve R9-R12 | `cikti/sonuclar_ara.json`, `cikti/orneklem_akisi.json` |
+| `analiz/06_analiz.py` | Betimsel tablolar, şirket × yıl sabitli doğrusal olasılık modelleri (M1, M2, M2k, M3), aracılık ayrıştırması, kanal içi ve birleşik araç değişken tahminleri (tatil yakınlığı, kurum kuyruğu), Oster sınırı (yollar için M1, gecikme için M2 kurgusu), hücre içi model, şirket-yılları bölmeyen şikâyet ağırlıklı terciller ve taban etkisi sınamaları, sağlamlık R1-R5 ve R9-R12 | `cikti/sonuclar_ara.json`, `cikti/orneklem_akisi.json` |
 | `analiz/06b_ek_saglamlik.py` | R7 lojistik model ortalama marjinal etkileri, R8 alt örneklem kararlılığı, ürün ailesi ayrışması, Benjamini-Hochberg düzeltmesi | `cikti/sonuclar.json` |
 | `analiz/06c_arac_denge.py` | Araç değişkenin denge ve plasebo sınamaları | `cikti/sonuclar.json` (ek alanlar) |
 | `analiz/06d_ppml.py` | Göreli ölçekte Poisson sözde en çok olabilirlik (PPML) modelleri | `cikti/sonuclar.json` (ppml alanı) |

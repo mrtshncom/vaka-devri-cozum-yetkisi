@@ -13,7 +13,7 @@ KOK = pathlib.Path(__file__).resolve().parent.parent
 TOHUM = 20261126; TEKRAR = 20000; ALFA = 0.05
 rng = np.random.default_rng(TOHUM)
 # Varsayimsal senaryolar: p00 taban onay orani, ana etkiler ve carpim terimi (oran olarak)
-# 'idari_kalibrasyon': carpim terimi idari verideki dusuk ve yuksek tercil farkinin buyuklugunde (dusuk tercil -0,07, yuksek tercil -3,34, fark yaklasik 3,3 yuzde puan, cikti/sonuclar.json terc)
+# 'idari_kalibrasyon': carpim terimi idari verideki dusuk ve yuksek tercil farkinin buyuklugunde (dusuk tercil -0,07, yuksek tercil -3,32, fark yaklasik 3,2, varsayim 3,3 yuzde puan, cikti/sonuclar.json terc)
 SENARYO = {
     'temel':             {'p00': 0.30, 'A': 0.10, 'B': 0.10, 'AB': 0.10},
     'kucuk_etkilesim':   {'p00': 0.30, 'A': 0.10, 'B': 0.10, 'AB': 0.08},
