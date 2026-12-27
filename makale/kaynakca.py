@@ -24,9 +24,13 @@ ANAHTAR = {
  'kocabas': '10.18094/josc.976876', 'lee': '10.1111/j.1470-6431.2010.00992.x', 'frasquet': '10.1016/j.jretconser.2018.11.007',
  'gimpel': '10.1177/1532673x20962414', 'estelami': '10.1108/jfc-03-2023-0070', 'birkenmaier': '10.61190/fsr.v33i2.4057',
  'arora': '10.1136/qshc.2006.018952',
+ 'shin': '10.1038/s41562-026-02409-4', 'sepehri': '10.1016/j.ijresmar.2026.04.004', 'sun': '10.1093/pnasnexus/pgag086',
+ 'ozalp': '10.54722/iletisimvediplomasi.1666175', 'bahadir': '10.21492/inuhfd.649124',
  'ayres': '10.2139/ssrn.2295157', 'gaure': '10.1016/j.csda.2013.03.024', 'imai': '10.1037/a0020761', 'olea': '10.1080/00401706.2013.806694',
 }
 # Crossref'te bilesik soyadi bolunmus kayitlar: (family, given) -> (APA soyadi, ad). Kaynak dogrulama raporunda belirtilir.
+# Crossref'te tumu buyuk harfle kayitli ve yalniz ozel addan olusan basliklar
+BASLIK_DUZELTME = {'10.21492/inuhfd.649124': 'Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti'}
 AD_DUZELTME = {('Olea', 'José Luis Montiel'): ('Montiel Olea', 'José Luis')}
 CFPB = {
  'tr': {'yazar': 'Consumer Financial Protection Bureau', 'kisa': 'CFPB', 'yil': '2026',
@@ -45,17 +49,19 @@ def temiz(s):
 def tr_kucuk(s):
     return s.replace('I', 'ı').replace('İ', 'i').lower()
 
-OZEL_AD = ['Consumer Financial Protection Bureau', 'Python', 'Covid-19', 'American', 'Fortune', 'Poisson']
+OZEL_AD = ['Consumer Financial Protection Bureau', 'Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti', 'United States', 'Americans',
+           'CİMER', 'Python', 'Covid-19', 'American', 'Fortune', 'Poisson']
 def cumle_duzeni(t):
     """APA 7 cumle duzeni: ilk sozcuk, iki nokta ve soru isaretinden sonraki ilk sozcuk, kisaltmalar (CFPB, HRM, OLS),
     ic buyuk harf tasiyan adlar (DuckDB, NumPy) ve ozel adlar buyuk kalir, diger sozcukler kucuk harfe cevrilir."""
-    tr = any(c in t for c in 'çğıöşüÇĞİÖŞÜâÂ')
-    kk = tr_kucuk if tr else str.lower
     if t.upper() == t:  # tumu buyuk harfle kayitli baslik
+        tr = any(c in t for c in 'çğıöşüÇĞİÖŞÜâÂ'); kk = tr_kucuk if tr else str.lower
         k = kk(t); return ('İ' + k[1:]) if k.startswith('i') and tr else k[:1].upper() + k[1:]
     korunan = {}
     for i, a in enumerate(OZEL_AD):
         if a in t: t = t.replace(a, f'§{i}§'); korunan[f'§{i}§'] = a
+    tr = any(c in t for c in 'çğıöşüÇĞİÖŞÜâÂ')  # ozel adlar ayrildiktan sonra dil belirlenir
+    kk = tr_kucuk if tr else str.lower
     out = []; bas = True
     for w in t.split(' '):
         if '§' in w: out.append(w); bas = False; continue
@@ -110,7 +116,8 @@ def yazar_listesi(y):
 def kunye(anahtar, dil='tr'):
     if anahtar == 'cfpb': return CFPB[dil]['kunye']
     doi = ANAHTAR[anahtar]; m = kayit(doi)
-    y = yazar_listesi(yazarlar(m)); yl = yil(m); t = cumle_duzeni(temiz(m['title'][0]))
+    y = yazar_listesi(yazarlar(m)); yl = yil(m)
+    t = BASLIK_DUZELTME.get(doi) or cumle_duzeni(temiz(m['title'][0]))
     tur = m.get('type'); kap = [temiz(x) for x in m.get('container-title', [])]
     doi_url = 'https://doi.org/' + m['DOI']
     son = '' if t[-1:] in '?.!' else '.'

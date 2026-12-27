@@ -3,39 +3,44 @@
 her kaynak icin ozetten birebir alinti (KANIT), veri cikarma formunun ozetten doldurulan alanlari (EL) ve
 yontem ile yazilim kaynaklari (YONTEM). Makale tablolari, kaynak dogrulama ve veri cikarma formu bu dosyayi okur."""
 
-LIT = [  # kaynak, tema, desen ve veri, ozetteki ana sonuc, nitelik, modelle baglanti
- ('galbraith', 'D, Y', 'Kavramsal kuram', 'İş belirsizliği ile örgüt biçimi arasındaki bağı bilişsel sınırlarla açıklar', '1', 'Kuram (H1, H3)'),
- ('tushman', 'D, Y', 'Kavramsal kuram', 'Belirsizlik ve bilgi işleme kavramları tasarım literatürünü bütünleştirir', '1', 'Kuram (H1, H3)'),
- ('lebaron', 'D', 'Görüntü ve görüşme verisi, etnometodoloji', 'Devir rutininin sıralı yapısı esnek yürütmeye olanak verir', '1', 'Sınır koşulu (H1)'),
- ('arora', 'D', 'Kavramsal model ve vaka çalışması', 'Devir eğitimi iletişim ve profesyonellik yetkinliklerine dayanmalıdır', '1', 'Öncül (H1)'),
- ('leyer', 'D', '1.010 iş akışı modeli, yöntem sınaması', 'Devir iş bölümüne olanak verir, hataya açık arayüz yaratır', '1', 'Öncül (H1)'),
- ('chacon', 'D, G', 'Dört ön kayıtlı deney', 'Erken ve tüketicinin başlattığı aktarım, gecikmiş aktarıma tercih edilir', '3', 'Öncül (H2), müşteri tarafı'),
- ('zhang', 'D', 'İki senaryo deneyi (N = 800 ve 1.200)', 'Aktarımı başlatan taraf memnuniyet aracılarının payını değiştirir', '3', 'Bağlam (H1)'),
- ('lee', 'Ş', '2 × 2 çevrim içi deney, 480 öğrenci', 'Çevrim içi alıcılar çevrim içi şikâyete yönelir', '3', 'Seçim riski (yöntem)'),
- ('frasquet', 'Ş', 'Anket, gizil sınıf çözümlemesi', 'Şikâyet kanalı kullanımında dört örüntü vardır', '2', 'Seçim riski (yöntem)'),
- ('dobrajska', 'Y', '761 karar görevi, mikro düzey firma verisi ve regresyon', 'Bilgi işleme yoğunluğu yetki devrinin derinliğini biçimlendirir', '2', 'Öncül (H3)'),
- ('hewagama', 'Y, T', 'Görüşme ve ikili anket, yapısal model', 'Telafi yetkisi rütbeye göre kademeli dağıtılır', '2', 'Öncül (H3)'),
- ('boshoff', 'Y, T', 'Ön saf çalışanlarında örgütsel öncül modeli', 'Yetkilendirme ve ödüllendirme telafi başarımıyla pozitif bağlantılıdır', '2', 'Öncül (H3)'),
- ('homburg', 'T, Y', 'Yönetici ve müşteri ikili verisi', 'Kurallara ve iklime dayalı yaklaşımlar birbirini tamamlar', '2', 'Öncül (H3)'),
- ('tax', 'T', 'Şikâyetçi müşteri verisi, adalet kuramı', 'Şikâyet sonuç, yöntem ve kişiler arası muameleyle yargılanır', '2', 'Kuram (adalet)'),
- ('smith', 'T', 'Karma desenli senaryo deneyi', 'Başarısızlığa uygun tür ve miktarda telafi tercih edilir', '3', 'Sınır koşulu (parasal telafi)'),
- ('gelbrich', 'T', 'Meta-analiz', 'Dağıtımsal adalet işleme özgü memnuniyette belirleyicidir', '3', 'Sınır koşulu (parasal telafi)'),
- ('taylor', 'G, T', 'Gecikmiş havayolu yolcularıyla görgül sınama', 'Gecikme hizmet yargısını olumsuz duygular aracılığıyla düşürür', '2', 'Öncül (H2)'),
- ('gimpel', 'K', 'CFPB şikâyetleri, beş yıl, bölge düzeyi', 'Şikâyetler çoğunlukla orta ve üst gelirli ipotekli nüfustan gelir', '2', 'Dış geçerlilik'),
- ('hayes', 'K', 'CFPB şikâyetleri, farkların farkı', 'Şikâyet tehdidi bankaların ücret davranışını değiştirir', '3', 'Rakip sav (H1b, gözetim)'),
- ('dou', 'K, G', 'CFPB açıklaması ve ipotek başvuruları', 'Kamuya açıklama piyasa disiplinini artırır', '3', 'Rakip sav (H1b, gözetim)'),
- ('ayres', 'K, G', '110.000 CFPB şikâyeti, regresyon', 'Yanıt süresi ve itirazlar firmaya, ürüne ve konuya göre değişir', '2', 'Bağlam (H2)'),
- ('begley', 'K', 'Bölge düzeyinde banka sonuçları', 'Kötü hizmet düşük gelirli ve azınlık bölgelerinde daha sıktır', '3', 'Dış geçerlilik'),
- ('estelami', 'K, T', 'CFPB dolandırıcılık şikâyetleri, içerik çözümlemesi', 'CFPB aracılığından sonra da şikâyetçilerin %15’i parasal telafi alır', '2', 'Bağlam (H1)'),
- ('birkenmaier', 'K, D', 'CFPB banka hesabı şikâyetleri, içerik çözümlemesi', 'Eksik ya da yanlış bilgi finansal sıkıntı olasılığını artırır', '2', 'Öncül (H1)'),
- ('haendler', 'K, T', 'CFPB şikâyetleri, posta kodu düzeyi', 'Düşük sosyoekonomik bölgelerde telafi olasılığı %30 düşüktür', '2', 'Dış geçerlilik'),
- ('cui', 'K, T, D', '94.335 CFPB şikâyeti, sabit etkili doğrusal olasılık modeli', 'Anlatı açıklığı ile parasal telafi bağı zengin uzunluk denetiminde kaybolur', '2', 'Sınır koşulu (H1)'),
- ('kutlu', 'K, G', '1.433 çevrim içi şikâyet, tematik çözümleme', 'Gecikmeler ve iletişim eksiklikleri yaygın sorunlardır', '1', 'Türkiye bağlamı'),
- ('kocabas', 'K', '690 çevrim içi şikâyet, içerik çözümlemesi', 'Pazar lideri marka en çok şikâyeti çözüme ulaştırır', '1', 'Türkiye bağlamı'),
- ('akgumus', 'K', 'Banka bildirimleri, makine öğrenmesi', 'İki aşamalı sınıflandırma %70’in üzerinde doğruluk verir', '2', 'Türkiye bağlamı'),
+LIT = [  # kaynak, tema, desen ve veri, ozetteki ana sonuc, nitelik, modelle baglanti (makale Tablo 1 ile ozdes)
+ ('galbraith', 'D, Y', 'Kuram', 'Belirsizlik tasarımı biçimlendirir', '1', 'Kuram'),
+ ('tushman', 'D, Y', 'Kuram', 'Bilgi işleme bütünleştirici kavramdır', '1', 'Kuram'),
+ ('lebaron', 'D', 'Etnometodoloji', 'Devir rutini esnektir', '1', 'H1'),
+ ('arora', 'D', 'Kavramsal', 'Devir iletişim yetkinliği ister', '1', 'H1'),
+ ('leyer', 'D', '1.010 iş akışı modeli', 'Devir hataya açık arayüzdür', '1', 'H1'),
+ ('chacon', 'D, G', 'Dört deney', 'Erken aktarım tercih edilir', '3', 'H2'),
+ ('lee', 'Ş', 'Deney, 480 öğrenci', 'Çevrim içi alıcı çevrim içi şikâyet eder', '3', 'Seçim riski'),
+ ('frasquet', 'Ş', 'Anket', 'Dört kanal örüntüsü vardır', '2', 'Seçim riski'),
+ ('dobrajska', 'Y', '761 görev', 'Yetki bilgi yoğunluğuyla bağlantılıdır', '2', 'H3'),
+ ('hewagama', 'Y, T', 'İkili anket', 'Telafi yetkisi kademelidir', '2', 'H3'),
+ ('boshoff', 'Y, T', 'Anket', 'Yetki telafi başarımıyla bağlantılıdır', '2', 'H3'),
+ ('homburg', 'T, Y', 'İkili veri', 'Kural ve iklim tamamlayıcıdır', '2', 'H3'),
+ ('tax', 'T', 'Anket', 'Üç adalet boyutu vardır', '2', 'Kuram'),
+ ('smith', 'T', 'Senaryo deneyi', 'Uygun telafi tercih edilir', '3', 'Sınır koşulu'),
+ ('gelbrich', 'T', 'Meta-analiz', 'Adalet memnuniyete aracılık eder', '3', 'Sınır koşulu'),
+ ('taylor', 'G, T', 'Gecikmiş yolcu verisi', 'Gecikmeye olumsuz yargı eşlik eder', '2', 'H2'),
+ ('gimpel', 'K', 'CFPB, bölge', 'Başvuranlar orta ve üst gelirlidir', '2', 'Dış geçerlilik'),
+ ('hayes', 'K', 'CFPB, farkların farkı', 'Şikâyet tehdidi banka davranışını değiştirir', '3', 'H1b'),
+ ('dou', 'K, G', 'CFPB, ipotek', 'Açıklama piyasa disipliniyle bağlantılıdır', '3', 'H1b'),
+ ('ayres', 'K, G', '110.000 şikâyet', 'Yanıt süresi firmaya göre değişir', '2', 'H2'),
+ ('begley', 'K', 'Banka, bölge', 'Kötü hizmet azınlık bölgelerinde sıktır', '3', 'Dış geçerlilik'),
+ ('estelami', 'K, T', 'CFPB, içerik', 'Şikâyetçilerin %15’i parasal telafi alır', '2', 'H1b'),
+ ('birkenmaier', 'K, D', 'CFPB, içerik', 'Eksik bilgi sıkıntıyla bağlantılıdır', '2', 'H1'),
+ ('haendler', 'K, T', 'CFPB, posta kodu', 'Düşük gelirde telafi %30 düşüktür', '2', 'Dış geçerlilik'),
+ ('cui', 'K, T, D', '94.335 şikâyet', 'Açıklık bağı uzunlukla kaybolur', '2', 'H1'),
+ ('shin', 'K, T, D', '1.134.512 şikâyet, deney', 'Dil modeli metninde telafi yüksektir', '3', 'H1'),
+ ('sepehri', 'K, D', '160.000 üzeri şikâyet, deney', 'Edilgen anlatım itirazla bağlantılıdır', '3', 'H1'),
+ ('sun', 'K, G', '1,27 milyon şikâyet', 'Askerlerde zamanında yanıt düşüktür', '2', 'Dış geçerlilik'),
+ ('kutlu', 'K, G', '1.433 şikâyet', 'Gecikmeler yaygındır', '1', 'Türkiye'),
+ ('kocabas', 'K', '690 şikâyet', 'Pazar lideri en çok çözer', '1', 'Türkiye'),
+ ('akgumus', 'K', 'Makine öğrenmesi', 'Sınıflandırma doğruluğu %70 üzeridir', '2', 'Türkiye'),
+ ('ozalp', 'K, D', 'CİMER, derin öğrenme', 'Elle yönlendirme yük getirir', '2', 'Türkiye'),
+ ('bahadir', 'K, T', 'Hukuki çözümleme', 'Karar belirli tutara kadar uygulanır', '1', 'Türkiye'),
 ]
 
 DISLANAN = [
+ ('10.1057/s41599-026-08477-1', 'Sohbet robotu ve insan temsilcinin iletişim üslubu bağımsız değişkendir (ölçüt 7)'),
  ('10.1007/s12525-020-00414-7', 'Sohbet robotunun sosyal ipuçları bağımsız değişkendir (ölçüt 7)'),
  ('10.1016/j.ijinfomgt.2023.102679', 'Sohbet robotunun özellikleri bağımsız değişkendir (ölçüt 7)'),
  ('10.1108/josm-06-2019-0203', 'Konuşma betiği bağımsız değişkendir (ölçüt 7)'),
@@ -79,6 +84,11 @@ KANIT = {
  'kocabas': 'en çok şikâyeti çözüme ulaştıran',
  'akgumus': 'iki aşamalı yaklaşımla sınırlı sayıda veri setiyle çalışılarak doğruluk değerlerini yüzde yetmişin üzerine',
  'tuncez': 'internet bankacılığının hizmet kalitesinin müşteri memnuniyeti üzerine etkisini belirlemek',
+ 'shin': {'*': 'LLMs can increase the likelihood of obtaining relief by enhancing the presentation of complaints without altering factual content', 'araç değişkenle': 'An instrumental variable analysis estimates that LLM usage increases the probability of obtaining favourable relief by 6.9 percentage points'},
+ 'sepehri': 'consumers who write with greater passive voice are significantly more likely to dispute offers of resolution',
+ 'sun': {'*': 'Service members consistently had lower probabilities of timely response', 'yaşlı': 'Older adults shifted from a slight advantage in 2014 (+0.5 points) to a disadvantage in 2022 (−0.6 points)'},
+ 'ozalp': {'*': 'the manual referral of applications to the relevant public institutions places a considerable burden on human resources', 'bakanlığa': 'applications are either automatically forwarded to the relevant ministry or sent to the CİMER application pool for manual referral'},
+ 'bahadir': 'kararları yargı yolu açık olmak üzere bankalar tarafından uygulanmak zorundadır',
  'greene': 'the incidental parameters problem that raises questions about the statistical properties of the ML estimator',
  'horrace': 'provides sufficient conditions for unbiasedness and consistency to hold',
  'abadie': 'clustered standard errors adjust for the correlations induced by sampling the outcome variable from a data-generating process with unobserved cluster-level components',
@@ -91,8 +101,8 @@ KANIT = {
  'imai': 'offers the definition, identification, estimation, and sensitivity analysis of causal mediation effects without reference to any specific statistical model',
  'olea': 'We develop a test for weak instruments in linear instrumental variables regression that is robust to heteroscedasticity, autocorrelation, and clustering',
 }
-YAZILIM = {'duckdb', 'pandas', 'statsmodels', 'numpy', 'scipy', 'mpl'}
-YONTEM = ['greene', 'horrace', 'abadie', 'cameron', 'staiger', 'oster', 'bh', 'correia', 'gaure', 'imai', 'olea', 'duckdb', 'pandas', 'statsmodels', 'numpy', 'scipy', 'mpl']
+YAZILIM = set()  # yazilim surumleri ortam.txt dosyasindadir, kaynakcaya girmez
+YONTEM = ['greene', 'abadie', 'oster', 'bh', 'correia', 'gaure', 'imai', 'olea']
 
 # anahtar: (orneklem, bagimsiz degiskenler, bagimli degiskenler, tema atama gerekcesi)
 EL = {
@@ -124,6 +134,11 @@ EL = {
  'ayres': ('110.000 CFPB şikâyeti', 'Firma, ürün, konu, posta kodu bileşimi', 'Yanıt süresi, tüketici itirazı, şikâyet sıklığı', 'Kurumsal kayıt (K) ve firma yanıt süresi (G)'),
  'kutlu': ('1.433 çevrim içi sigorta şikâyeti', 'Ürün grubu, şikâyet konusu', 'Şikâyet konuları, yanıt durumu', 'Çevrim içi şikâyet kaydı (K) ve gecikme (G)'),
  'kocabas': ('690 çevrim içi giyim şikâyeti', 'Marka', 'Çözüme ulaşma, teşekkür, memnuniyet', 'Çevrim içi şikâyet kaydı (K)'),
+ 'shin': ('1.134.512 CFPB şikâyeti, 2015-2024, üç çevrim içi deney (N = 1.010)', 'Büyük dil modeli kullanımı', 'Olumlu telafi olasılığı', 'Kurumsal kayıt (K), telafi sonucu (T) ve şikâyet sunumu üzerinden bilgi aktarımı (D)'),
+ 'sepehri': ('160.000 üzeri CFPB şikâyeti ve deneyler', 'Edilgen anlatım, sorumluluk atfı', 'Çözüm teklifine itiraz, şikâyeti büyütme niyeti', 'Kurumsal kayıt (K) ve şikâyet anlatısının bilgi niteliği (D)'),
+ 'sun': ('1,27 milyon CFPB şikâyeti, 2014-2022', 'Yaşlı ve asker etiketi, mahalle yoksunluğu', 'Firmanın zamanında yanıtı', 'Kurumsal kayıt (K) ve yanıt zamanlaması (G)'),
+ 'ozalp': ('CİMER başvuruları, metin sınıflandırma', 'Başvuru metni, CNN ve BERT modelleri', 'Sınıflandırma doğruluğu, yönlendirme', 'Kurumsal başvuru kaydı (K) ve kurumlar arası yönlendirme (D)'),
+ 'bahadir': ('Uygulanmaz (hukuki çözümleme)', 'Bireysel Müşteri Hakem Heyeti düzenlemesi', 'Kararların bağlayıcılığı', 'Kurumsal şikâyet kaydı (K) ve telafi kararı (T)'),
  'akgumus': ('Banka müşteri bildirimleri veri seti', 'Metin özellikleri, algoritma', 'Sınıflandırma doğruluğu', 'Kurumsal bildirim kaydı (K)'),
 }
 

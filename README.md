@@ -1,6 +1,6 @@
 # Vaka devri ve kurumsal telafi eğilimi: CFPB şikâyet kayıtlarıyla yeniden üretim paketi
 
-Bu depo, "Dijital şikâyet yönetiminde vaka devri ve kurumsal telafi eğilimi" başlıklı çalışmanın analiz kodlarını, ara çıktılarını, literatür tarama kayıtlarını ve deney protokolü için güç simülasyonunu içerir.
+Bu depo, "Dijital şikâyet yönetiminde vaka devri ve kurumsal telafi eğilimi" başlıklı çalışmanın analiz kodlarını, ara çıktılarını, literatür tarama kayıtlarını ve gelecek araştırma için önerilen senaryo deneyinin güç simülasyonunu içerir.
 
 Veri, ABD Tüketici Finansal Koruma Bürosunun (CFPB) kamuya açık şikâyet veri tabanıdır. Veri dosyası boyutu nedeniyle depoda yer almaz. Dosya CFPB'nin resmî sayfasından indirilir: https://www.consumerfinance.gov/data-research/consumer-complaints/ (çalışmada kullanılan sürüm 26 Kasım 2026 tarihinde indirilmiştir, SHA-256 özeti `cikti/zip_sha256.txt` dosyasındadır).
 
@@ -23,7 +23,7 @@ bash calistir.sh --literatur  # ek olarak literatür taramasını ve kaynak indi
 bash calistir.sh --ek         # yalnızca sonradan eklenen kaynakları (literatur/ek_doi.txt) indirir
 ```
 
-Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer ve kesilirse kaldığı yerden devam eder), `03`, `03b`, `05` (Crossref ve OpenAlex) ve `10` (Crossref). Literatür adımları yeniden çalıştırıldığında arama motorlarının o günkü sonuçlarını indirir. Çalışmadaki tarama kayıtları 26 Kasım 2026 tarihlidir ve `literatur/` klasöründedir.
+Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer ve kesilirse kaldığı yerden devam eder), `03`, `03b`, `05` (Crossref ve OpenAlex) ve `10` (Crossref). Literatür adımları yeniden çalıştırıldığında arama motorlarının o günkü sonuçlarını indirir. Çalışmadaki tarama kayıtları 26 Kasım 2026 tarihlidir, 27 Aralık 2026 tarihli hedefli sorguyla eklenen beş kaynak `literatur/ek_doi.txt` dosyasında listelenmiştir.
 
 ## Betikler
 
@@ -55,7 +55,7 @@ Rastgelelik içeren her adımda tohum 20261126 kullanılır.
 ## Klasörler
 
 - `cikti/`: analiz sonuçları (JSON), şekiller, kaynak doğrulama çıktıları.
-- `literatur/`: sorgu metinleri, ham Crossref kayıtları, aday DOI listesi, kaynak kayıtları, özetler ve veri çıkarma formu.
+- `literatur/`: sorgu metinleri, ham Crossref kayıtları, aday DOI listesi, kaynak kayıtları, özetler, veri çıkarma formu (33 içerik kaynağı) ve dışlanan kaynakların gerekçeli listesi (`dislanan_kaynaklar.csv`).
 - `veri/`: ham ve türetilmiş veri dosyaları (depoda yer almaz).
 
 ## Veri ve özetler
