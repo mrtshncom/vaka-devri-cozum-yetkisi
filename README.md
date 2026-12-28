@@ -90,4 +90,4 @@ Makaledeki özet anlatımların ayrıntısı aşağıdadır. Sayılar `cikti/son
 
 CFPB verisi kamu malıdır. Özet metinleri yayıncıların Crossref, OpenAlex ve Semantic Scholar kayıtlarından alınmıştır ve hakları yayıncılara aittir.
 
-Makaledeki 41 DOI'li kaynağın tam metni 28 Aralık 2026 tarihinde okunmuş ve atıflarla karşılaştırılmıştır. Destekleyen kısa alıntılar sayfa numaralarıyla `cikti/kaynak_kanit.csv` ve `literatur/veri_cikarma_formu.csv` dosyalarındadır. Yayınların PDF'leri telif hakkı nedeniyle depoda yer almaz.
+Makaledeki 41 DOI'li kaynağın atıfları 28 Aralık 2026 tarihinde kaynakların tam metinleri üzerinden denetlenmiştir. Destekleyen kısa alıntılar sayfa numaralarıyla `cikti/kaynak_kanit.csv` ve `literatur/veri_cikarma_formu.csv` dosyalarındadır. Yayınların PDF'leri telif hakkı nedeniyle depoda yer almaz.

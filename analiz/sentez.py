@@ -101,7 +101,7 @@ KANIT = {
  'imai': 'offers the definition, identification, estimation, and sensitivity analysis of causal mediation effects without reference to any specific statistical model',
  'olea': 'We develop a test for weak instruments in linear instrumental variables regression that is robust to heteroscedasticity, autocorrelation, and clustering',
 }
-# Tam metinden dogrulama (28 Aralik 2026): her kaynagin PDF'i okunarak makaledeki ifadeyle karsilastirilmistir. PDF'ler telif hakki
+# Tam metinden dogrulama (28 Aralik 2026): makaledeki ifadeler kaynaklarin PDF'leriyle karsilastirilmistir. PDF'ler telif hakki
 # nedeniyle depoda yer almaz. Deger: (tam metinden kisa alinti, alintinin sayfasi).
 TAM_METIN = {
  'galbraith': ('the greater the task uncertainty, the greater the amount of information that must be processed among decision makers during task execution', 's. 28'),

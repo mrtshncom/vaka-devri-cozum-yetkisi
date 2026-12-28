@@ -85,7 +85,7 @@ def rapor_md(rapor):
     o = rapor['ozet']; L = ['# Kaynak doğrulama raporu', '', f"Denetim zamanı (UTC): {rapor['kontrol_zamani_utc']}", '',
          'Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. '
          'Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. '
-         'Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Her kaynağın tam metni 28 Aralık 2026 tarihinde okundu, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.', '',
+         'Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıflar 28 Aralık 2026 tarihinde kaynakların tam metinleri üzerinden denetlendi, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.', '',
          f"Sonuç: {o['kaynak_sayisi']} kaynağın {o['kaynak_sayisi'] - o['crossref_bulunamayan']} tanesi Crossref’te bulundu. Alan farkı olan kaynak sayısı: {o['alan_farki_olan']}. "
          f"Bildirim taşıyan kaynaklar: {', '.join(o['bildirimli']) or 'yok'}.", '',
          'İstisna: CFPB veri seti DOI taşımadığı için kaynakçada erişim tarihi ve resmî adresiyle veri seti künyesi olarak yer aldı. Dosya SHA-256 özeti Ek-1’de verildi.', '',

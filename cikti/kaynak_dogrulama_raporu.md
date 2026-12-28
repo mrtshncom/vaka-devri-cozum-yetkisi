@@ -1,8 +1,8 @@
 # Kaynak doğrulama raporu
 
-Denetim zamanı (UTC): 2026-12-28T09:33:52+00:00
+Denetim zamanı (UTC): 2026-12-28T09:37:18+00:00
 
-Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Her kaynağın tam metni 28 Aralık 2026 tarihinde okundu, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.
+Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıflar 28 Aralık 2026 tarihinde kaynakların tam metinleri üzerinden denetlendi, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.
 
 Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak sayısı: 0. Bildirim taşıyan kaynaklar: yok.
 
