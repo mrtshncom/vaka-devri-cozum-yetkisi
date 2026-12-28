@@ -1,8 +1,8 @@
 # Kaynak doğrulama raporu
 
-Denetim zamanı (UTC): 2026-12-27T18:46:50+00:00
+Denetim zamanı (UTC): 2026-12-28T09:33:52+00:00
 
-Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıf cümlelerinin özetle eşleşmesi kaynak_kanit.csv dosyasında birebir alıntıyla denetlendi.
+Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Her kaynağın tam metni 28 Aralık 2026 tarihinde okundu, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.
 
 Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak sayısı: 0. Bildirim taşıyan kaynaklar: yok.
 
@@ -10,7 +10,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 
 | Anahtar | DOI | Tür | Yıl | Crossref | doi.org | Alan farkı | Not |
 |---|---|---|---|---|---|---|---|
-| abadie | 10.1093/qje/qjac038 | journal-article | 2022 | var | cozumlendi | yok |  |
+| abadie | 10.1093/qje/qjac038 | journal-article | 2022 | var | cozumlendi | yok | Künyede yayının PDF'inde basılı yıl kullanıldı (2023) |
 | akgumus | 10.54525/tbbmd.1163852 | journal-article | 2023 | var | cozumlendi | yok | Crossref soyadları büyük harfle kayıtlı, APA biçimine göre küçük harfe çevrildi |
 | arora | 10.1136/qshc.2006.018952 | journal-article | 2008 | var | cozumlendi | yok |  |
 | ayres | 10.2139/ssrn.2295157 | posted-content | 2013 | var | cozumlendi | yok | Ön baskı (SSRN) olarak kaynakçaya girdi, künyede [Ön baskı] etiketi var |
@@ -20,7 +20,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 | birkenmaier | 10.61190/fsr.v33i2.4057 | journal-article | 2025 | var | cozumlendi | yok |  |
 | boshoff | 10.1108/09564230010310295 | journal-article | 2000 | var | cozumlendi | yok |  |
 | chacon | 10.1002/cb.70185 | journal-article | 2026 | var | cozumlendi | yok |  |
-| correia | 10.1177/1536867x20909691 | journal-article | 2020 | var | cozumlendi | yok |  |
+| correia | 10.1177/1536867x20909691 | journal-article | 2020 | var | cozumlendi | yok | Künyede yayının PDF'inde basılı dergi adı kullanıldı (The Stata Journal) |
 | cui | 10.3389/frbhe.2026.1981505 | journal-article | 2026 | var | cozumlendi | yok | Sayfa yerine makale numarası (1981505) |
 | dobrajska | 10.1287/orsc.2014.0954 | journal-article | 2015 | var | cozumlendi | yok |  |
 | dou | 10.1017/s0022109023000613 | journal-article | 2024 | var | cozumlendi | yok |  |
@@ -36,7 +36,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 | hewagama | 10.1016/j.ijhm.2019.03.006 | journal-article | 2019 | var | cozumlendi | yok |  |
 | homburg | 10.1509/jmkg.69.3.95.66367 | journal-article | 2005 | var | cozumlendi | yok |  |
 | imai | 10.1037/a0020761 | journal-article | 2010 | var | cozumlendi | yok |  |
-| kocabas | 10.18094/josc.976876 | journal-article | 2022 | var | cozumlendi | yok | Crossref soyadları büyük harfle kayıtlı, APA biçimine göre küçük harfe çevrildi |
+| kocabas | 10.18094/josc.976876 | journal-article | 2022 | var | cozumlendi | yok | Crossref soyadları büyük harfle kayıtlı, APA biçimine göre küçük harfe çevrildi. Künyede yayının PDF'inde basılı dergi adı kullanıldı (Selçuk İletişim Dergisi) |
 | kutlu | 10.33712/mana.1760736 | journal-article | 2025 | var | cozumlendi | yok |  |
 | lebaron | 10.1287/orsc.2015.1043 | journal-article | 2016 | var | cozumlendi | yok |  |
 | lee | 10.1111/j.1470-6431.2010.00992.x | journal-article | 2012 | var | cozumlendi | yok |  |
@@ -54,8 +54,8 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 
 ## Kaynakça künyeleri (APA 7, Crossref alanlarından üretildi)
 
-- Abadie, A., Athey, S., Imbens, G. W., & Wooldridge, J. M. (2022). When should you adjust standard errors for clustering? The Quarterly Journal of Economics, 138(1), 1–35. https://doi.org/10.1093/qje/qjac038
-- Akgümüş, M. M., & Boyacı, A. (2023). Bankacılık sektörü için topluluk öğrenimini kullanan iki aşamalı bir müşteri şikayet yönetimi. Türkiye Bilişim Vakfı Bilgisayar Bilimleri ve Mühendisliği Dergisi, 16(1), 45–52. https://doi.org/10.54525/tbbmd.1163852
+- Abadie, A., Athey, S., Imbens, G. W., & Wooldridge, J. M. (2023). When should you adjust standard errors for clustering? The Quarterly Journal of Economics, 138(1), 1–35. https://doi.org/10.1093/qje/qjac038
+- Akgümüş, M. M., & Boyacı, A. (2023). Bankacılık sektörü için topluluk öğrenimini kullanan iki aşamalı bir müşteri şikâyet yönetimi. Türkiye Bilişim Vakfı Bilgisayar Bilimleri ve Mühendisliği Dergisi, 16(1), 45–52. https://doi.org/10.54525/tbbmd.1163852
 - Arora, V. M., Johnson, J. K., Meltzer, D. O., & Humphrey, H. J. (2008). A theoretical framework and competency-based approach to improving handoffs. Quality and Safety in Health Care, 17(1), 11–14. https://doi.org/10.1136/qshc.2006.018952
 - Ayres, I., Lingwall, J., & Steinway, S. (2013). Skeletons in the database: An early analysis of the CFPB's consumer complaints [Ön baskı]. SSRN. https://doi.org/10.2139/ssrn.2295157
 - Bahadır, Z. (2019). Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti. İnönü Üniversitesi Hukuk Fakültesi Dergisi, 10(2), 694–711. https://doi.org/10.21492/inuhfd.649124
@@ -64,7 +64,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 - Birkenmaier, J., & Stratman, H. (2025). Consumers’ basic bank account complaints and their financial hardships: A content analysis of complaints filed with the Consumer Financial Protection Bureau (CFPB). Financial Services Review, 33(2), 15–35. https://doi.org/10.61190/fsr.v33i2.4057
 - Boshoff, C., & Allen, J. (2000). The influence of selected antecedents on frontline staff’s perceptions of service recovery performance. International Journal of Service Industry Management, 11(1), 63–90. https://doi.org/10.1108/09564230010310295
 - Chacon, A., & Martinez‐Troncoso, C. (2026). Chatbot or human? Rethinking complaint handling in customer service. Journal of Consumer Behaviour, 25(5), 2608–2628. https://doi.org/10.1002/cb.70185
-- Correia, S., Guimarães, P., & Zylkin, T. (2020). Fast Poisson estimation with high-dimensional fixed effects. The Stata Journal: Promoting communications on statistics and Stata, 20(1), 95–115. https://doi.org/10.1177/1536867x20909691
+- Correia, S., Guimarães, P., & Zylkin, T. (2020). Fast Poisson estimation with high-dimensional fixed effects. The Stata Journal, 20(1), 95–115. https://doi.org/10.1177/1536867x20909691
 - Cui, F. (2026). Predicted clarity, coherence, and monetary relief in 94,335 Consumer Financial Protection Bureau complaints. Frontiers in Behavioral Economics, 5, 1981505. https://doi.org/10.3389/frbhe.2026.1981505
 - Dobrajska, M., Billinger, S., & Karim, S. (2015). Delegation within hierarchies: How information processing and knowledge characteristics influence the allocation of formal and real decision authority. Organization Science, 26(3), 687–704. https://doi.org/10.1287/orsc.2014.0954
 - Dou, Y., & Roh, Y. (2024). Public disclosure and consumer financial protection. Journal of Financial and Quantitative Analysis, 59(5), 2164–2198. https://doi.org/10.1017/s0022109023000613
@@ -80,7 +80,7 @@ Sonuç: 41 kaynağın 41 tanesi Crossref’te bulundu. Alan farkı olan kaynak s
 - Hewagama, G., Boxall, P., Cheung, G., & Hutchison, A. (2019). Service recovery through empowerment? HRM, employee performance and job satisfaction in hotels. International Journal of Hospitality Management, 81, 73–82. https://doi.org/10.1016/j.ijhm.2019.03.006
 - Homburg, C., & Fürst, A. (2005). How organizational complaint handling drives customer loyalty: An analysis of the mechanistic and the organic approach. Journal of Marketing, 69(3), 95–114. https://doi.org/10.1509/jmkg.69.3.95.66367
 - Imai, K., Keele, L., & Tingley, D. (2010). A general approach to causal mediation analysis. Psychological Methods, 15(4), 309–334. https://doi.org/10.1037/a0020761
-- Kocabaş, İ. (2022). Covid-19 döneminde e-şikâyet yönetimi perspektifinden müşterilerin çevrimiçi alışverişte karşılaştıkları sorunlar. Selçuk İletişim, 15(1), 323–359. https://doi.org/10.18094/josc.976876
+- Kocabaş, İ. (2022). Covid-19 döneminde e-şikâyet yönetimi perspektifinden müşterilerin çevrimiçi alışverişte karşılaştıkları sorunlar. Selçuk İletişim Dergisi, 15(1), 323–359. https://doi.org/10.18094/josc.976876
 - Kutlu, D. (2025). Şikâyet yönetimi perspektifinde sigorta şirketlerinin çevrimiçi müşteri şikâyetlerinin değerlendirilmesi: “sikayetvar.com” örneği. Uluslararası Yönetim Akademisi Dergisi, 8(3), 657–679. https://doi.org/10.33712/mana.1760736
 - LeBaron, C., Christianson, M. K., Garrett, L., & Ilan, R. (2016). Coordinating flexible performance during everyday work: An ethnomethodological study of handoff routines. Organization Science, 27(3), 514–534. https://doi.org/10.1287/orsc.2015.1043
 - Lee, S., & Cude, B. J. (2012). Consumer complaint channel choice in online and offline purchases. International Journal of Consumer Studies, 36(1), 90–96. https://doi.org/10.1111/j.1470-6431.2010.00992.x

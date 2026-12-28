@@ -2,7 +2,8 @@
 """Kaynak dogrulama: metinde atif yapilan her DOI Crossref'ten yeniden cekilir ve kaynakcada kullanilan
 alanlar (yazar soyadlari, yil, baslik, dergi, cilt, sayi, sayfa veya makale numarasi, tur) onbellekteki
 kayitla karsilastirilir. Duzeltme, geri cekme ve guncelleme bildirimleri (update-to, relation) raporlanir.
-Ayrica her atif cumlesi icin ozet metninden kanit pasaji iceren Kaynak-Kanit tablosu uretilir.
+Ayrica her kaynak icin tam metinden sayfa numarali kanit pasajini ve ozetten alintiyi iceren Kaynak-Kanit tablosu uretilir.
+Betik ozet alintisinin ozet dosyasinda birebir gectigini denetler. Tam metin alintilari PDF'lerden aktarilmistir, PDF'ler depoda yer almaz.
 Cikti: cikti/kaynak_dogrulama.json, cikti/kaynak_kanit.csv"""
 import json, re, csv, sys, time, pathlib, datetime as dt, requests
 KOK = pathlib.Path(__file__).resolve().parent.parent
@@ -60,7 +61,7 @@ def ozet(doi):
     return re.sub(r'\s+', ' ', f.read_text()).strip() if f.exists() else ''
 
 
-from sentez import KANIT, YAZILIM, YONTEM, LIT, alinti
+from sentez import KANIT, TAM_METIN, YAZILIM, YONTEM, LIT, alinti
 
 
 def notlar(r):
@@ -72,6 +73,9 @@ def notlar(r):
     if not r.get('sayfa') and r.get('makale_no'): n.append(f"Sayfa yerine makale numarası ({r['makale_no']})")
     if any(a and a.upper() == a and len(a) > 1 for a in r.get('yazar_soyad', [])): n.append('Crossref soyadları büyük harfle kayıtlı, APA biçimine göre küçük harfe çevrildi')
     if r.get('baslik') and r['baslik'].upper() == r['baslik']: n.append('Başlık büyük harfle kayıtlı, cümle düzenine çevrildi')
+    doi = (r.get('doi') or '').lower()
+    if doi in K.YIL_DUZELTME: n.append(f"Künyede yayının PDF'inde basılı yıl kullanıldı ({K.YIL_DUZELTME[doi]})")
+    if doi in K.DERGI_DUZELTME: n.append(f"Künyede yayının PDF'inde basılı dergi adı kullanıldı ({K.DERGI_DUZELTME[doi]})")
     if r.get('tur') == 'posted-content': n.append('Ön baskı (SSRN) olarak kaynakçaya girdi, künyede [Ön baskı] etiketi var')
     if r.get('tur') == 'proceedings-article': n.append('Bildiri kitabı bölümü')
     for b in r.get('bildirim', []): n.append(f"Crossref bildirimi: {b['tur']} ({b['doi']}), {b['yon']}. Bildirim künyeyi değiştirmiyor, özgün makaleye atıf yapıldı")
@@ -81,7 +85,7 @@ def rapor_md(rapor):
     o = rapor['ozet']; L = ['# Kaynak doğrulama raporu', '', f"Denetim zamanı (UTC): {rapor['kontrol_zamani_utc']}", '',
          'Yöntem: metinde ve Tablo 1’de atıf yapılan her kaynağın DOI’si Crossref REST arayüzünden (api.crossref.org/works) yeniden çekildi. '
          'Kaynakçayı üreten kayıttaki tür, yıl, yazar soyadları, başlık, dergi, cilt, sayı, sayfa ve makale numarası alanları canlı kayıtla karşılaştırıldı. '
-         'Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Atıf cümlelerinin özetle eşleşmesi kaynak_kanit.csv dosyasında birebir alıntıyla denetlendi.', '',
+         'Her DOI doi.org üzerinden yeniden açılarak bağlantının çalıştığı denetlendi. Düzeltme, geri çekme ve güncelleme bildirimleri (update-to, updated-by, relation) tarandı. Her kaynağın tam metni 28 Aralık 2026 tarihinde okundu, ifadeyi destekleyen pasaj ve sayfası kaynak_kanit.csv dosyasına yazıldı.', '',
          f"Sonuç: {o['kaynak_sayisi']} kaynağın {o['kaynak_sayisi'] - o['crossref_bulunamayan']} tanesi Crossref’te bulundu. Alan farkı olan kaynak sayısı: {o['alan_farki_olan']}. "
          f"Bildirim taşıyan kaynaklar: {', '.join(o['bildirimli']) or 'yok'}.", '',
          'İstisna: CFPB veri seti DOI taşımadığı için kaynakçada erişim tarihi ve resmî adresiyle veri seti künyesi olarak yer aldı. Dosya SHA-256 özeti Ek-1’de verildi.', '',
@@ -134,6 +138,10 @@ if __name__ == '__main__':
     for k, tm, ds, sn, nt, bg in LIT:
         doi = K.ANAHTAR[k]
         satir.append(kanit_satiri(k, doi, f'Tablo 1: {sn}', ozet(doi), K.temiz((K.kayit(doi).get('title') or [''])[0])))
+    if not DN:  # yontem kaynaklari Tablo 1'de yer almaz, genel depoda ayri satir olarak eklenir
+        for k in YONTEM:
+            doi = K.ANAHTAR[k]
+            satir.append(kanit_satiri(k, doi, 'Yöntem atfı (bölüm 3.4)', ozet(doi), K.temiz((K.kayit(doi).get('title') or [''])[0])))
     durum = {r['anahtar']: r for r in rapor['kaynaklar']}
     def etiket(k):
         r = durum.get(k, {})
@@ -142,9 +150,9 @@ if __name__ == '__main__':
     for i, r in enumerate(satir, 1):
         sablon.append({'atif_no': i, 'metindeki_ifade': r['metindeki_cumle'], 'kaynak_id': r['anahtar'], 'kunye_ozeti': K.temiz(K.kunye(r['anahtar'], 'tr')),
                        'doi_veya_url': 'https://doi.org/' + r['doi'], 'dogrulama_kaynagi': 'Crossref (api.crossref.org/works) ve doi.org',
-                       'dogrulama_durumu': etiket(r['anahtar']), 'erisim': 'yalnizca_ozet', 'destekleyen_pasaj': r['ozetten_alinti'], 'konum': 'Özet',
-                       'eslesme': 'TAM' if r['alinti_denetimi'] in ('ozette_birebir', 'yazilim') else 'YOK',
-                       'not': 'Yazılım atfı: kullanılan sürüm metinde belirtildi' if r['alinti_denetimi'] == 'yazilim' else 'Alıntı özet metninde birebir bulundu'})
+                       'dogrulama_durumu': etiket(r['anahtar']), 'erisim': 'tam_metin', 'destekleyen_pasaj': TAM_METIN[r['anahtar']][0], 'konum': TAM_METIN[r['anahtar']][1],
+                       'ozetten_alinti': r['ozetten_alinti'], 'ozet_eslesmesi': 'TAM' if r['alinti_denetimi'] in ('ozette_birebir', 'yazilim') else 'YOK',
+                       'not': 'İfade tam metinle karşılaştırıldı (28 Aralık 2026)'})
     with open(OUT/'kaynak_kanit.csv', 'w', newline='', encoding='utf-8-sig') as f:
         w = csv.DictWriter(f, fieldnames=list(sablon[0])); w.writeheader(); w.writerows(sablon)
     print(json.dumps(rapor['ozet'], ensure_ascii=False, indent=1)); print('kanit satiri', len(satir))

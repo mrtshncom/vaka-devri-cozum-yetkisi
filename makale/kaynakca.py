@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Crossref kayitlarindan APA 7 kaynakca ve metin ici atif ureticisi.
 Her alan (yazar, yil, baslik, dergi, cilt, sayi, sayfa, DOI) dogrudan Crossref JSON kaydindan alinir.
-Crossref kaydinin eksik biraktigi alanlar icin belgelenmis duzeltme tablolari (BASLIK_DUZELTME, AD_DUZELTME, SAYFA_DUZELTME) kullanilir."""
+Crossref kaydinin eksik biraktigi ya da yayinin PDF'inde basili bicimden ayrildigi alanlar icin belgelenmis duzeltme tablolari
+(BASLIK_DUZELTME, AD_DUZELTME, SAYFA_DUZELTME, YIL_DUZELTME, DERGI_DUZELTME) kullanilir."""
 import json, html, re, pathlib
 KOK = pathlib.Path(__file__).resolve().parent.parent
 CR = KOK/'literatur'/'crossref'
@@ -31,12 +32,16 @@ ANAHTAR = {
 }
 # Crossref'te bilesik soyadi bolunmus kayitlar: (family, given) -> (APA soyadi, ad). Kaynak dogrulama raporunda belirtilir.
 # Crossref'te tumu buyuk harfle kayitli ve yalniz ozel addan olusan basliklar
-BASLIK_DUZELTME = {'10.21492/inuhfd.649124': 'Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti'}
+BASLIK_DUZELTME = {'10.21492/inuhfd.649124': 'Türkiye Bankalar Birliği Bireysel Müşteri Hakem Heyeti',
+                   '10.54525/tbbmd.1163852': 'Bankacılık sektörü için topluluk öğrenimini kullanan iki aşamalı bir müşteri şikâyet yönetimi'}
 AD_DUZELTME = {('Olea', 'José Luis Montiel'): ('Montiel Olea', 'José Luis')}
 # Crossref kaydi yalniz baslangic sayfasini verdiginde sayfa araligi ikinci bir kayittan tamamlanir.
 # Tushman ve Nadler (1978): Crossref 10.2307/257550 kaydinda sayfa '613'; Semantic Scholar kaydinda
 # (DOI 10.5465/amr.1978.4305791, Academy of Management Review, cilt 3) sayfalar 613-624.
 SAYFA_DUZELTME = {'10.2307/257550': '613-624'}
+# Yayinin PDF'inde basili yil ve dergi adi. Abadie vd.: 'Vol. 138 2023 Issue 1' (Crossref basim tarihi 15 Aralik 2022).
+YIL_DUZELTME = {'10.1093/qje/qjac038': '2023'}
+DERGI_DUZELTME = {'10.1177/1536867x20909691': 'The Stata Journal', '10.18094/josc.976876': 'Selçuk İletişim Dergisi'}
 CFPB = {
  'tr': {'yazar': 'Consumer Financial Protection Bureau', 'kisa': 'CFPB', 'yil': '2026',
         'kunye': 'Consumer Financial Protection Bureau. (2026). <i>Consumer complaint database</i> [Veri seti]. 26 Kasım 2026 tarihinde https://www.consumerfinance.gov/data-research/consumer-complaints/ adresinden erişildi.'},
@@ -109,6 +114,7 @@ def yazarlar(m):
     return out
 
 def yil(m):
+    if m.get('DOI', '').lower() in YIL_DUZELTME: return YIL_DUZELTME[m['DOI'].lower()]
     for k in ('published-print', 'issued', 'published-online'):
         if m.get(k, {}).get('date-parts') and m[k]['date-parts'][0][0]: return str(m[k]['date-parts'][0][0])
 
@@ -127,7 +133,7 @@ def kunye(anahtar, dil='tr'):
     doi_url = 'https://doi.org/' + m['DOI']
     son = '' if t[-1:] in '?.!' else '.'
     if tur == 'journal-article':
-        d = kap[0] if kap else ''
+        d = DERGI_DUZELTME.get(doi) or (kap[0] if kap else '')
         s = f'{y} ({yl}). {t}{son} <i>{d}</i>'
         if m.get('volume'):
             s += f', <i>{m["volume"]}</i>'

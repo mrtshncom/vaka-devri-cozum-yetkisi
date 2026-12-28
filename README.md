@@ -46,10 +46,10 @@ Ağ erişimi gereken adımlar: `01` (CFPB arayüzü, yaklaşık bir saat sürer 
 | `analiz/07_kredi_raporlama.py` | Sağlamlık R6: kredi sicili ürünleri dahil (15,4 milyon şikâyet) | `cikti/saglamlik_R6.json` |
 | `analiz/08_sekiller.py` | Şekil 1 (çizgi türleri göstergeli) ve Şekil 2 (gri tonlu) | `cikti/sekil1_model_tr.png`, `cikti/sekil2_tahmin_tr.png` |
 | `analiz/09_guc_simulasyonu.py` | 2 × 2 senaryo deneyi için Monte Carlo güç simülasyonu (varsayımsal oranlar, gözlenmiş veri değildir) | `cikti/guc_simulasyonu.json` |
-| `analiz/10_kaynak_dogrulama.py` | Kaynakların Crossref'te yeniden doğrulanması ve özetle alıntı eşleşmesi | `cikti/kaynak_dogrulama.json`, `cikti/kaynak_dogrulama_raporu.md`, `cikti/kaynak_kanit.csv` |
+| `analiz/10_kaynak_dogrulama.py` | Kaynakların Crossref'te yeniden doğrulanması, tam metinden sayfa numaralı alıntılar ve özetle alıntı eşleşmesi | `cikti/kaynak_dogrulama.json`, `cikti/kaynak_dogrulama_raporu.md`, `cikti/kaynak_kanit.csv` |
 | `analiz/11_veri_cikarma_formu.py` | Doldurulmuş veri çıkarma formu | `literatur/veri_cikarma_formu.csv` |
 | `analiz/ortak.py` | Ortak işlevler (veri okuma, değişken üretimi, model sarmalayıcı). Sabit etkiler ardışık izdüşüm algoritmasıyla (pyfixest MapDemeaner, tolerans 1e-07) arındırılır | |
-| `analiz/sentez.py` | Literatür sentezinin verisi: Tablo 1 satırları, dışlanan kaynaklar, özetten alıntılar | |
+| `analiz/sentez.py` | Literatür sentezinin verisi: Tablo 1 satırları, dışlanan kaynaklar, özetten ve tam metinden alıntılar | |
 | `makale/kaynakca.py` | Crossref kayıtlarından APA 7 künye ve metin içi atıf üretimi. Crossref kaydının eksik bıraktığı alanlar belgelenmiş düzeltme tablolarıyla tamamlanır (örnek: Tushman ve Nadler 1978 için sayfa aralığı 613–624, Semantic Scholar kaydından) | |
 
 Rastgelelik içeren her adımda tohum 20261126 kullanılır.
@@ -89,3 +89,5 @@ Makaledeki özet anlatımların ayrıntısı aşağıdadır. Sayılar `cikti/son
 ## Veri ve özetler
 
 CFPB verisi kamu malıdır. Özet metinleri yayıncıların Crossref, OpenAlex ve Semantic Scholar kayıtlarından alınmıştır ve hakları yayıncılara aittir.
+
+Makaledeki 41 DOI'li kaynağın tam metni 28 Aralık 2026 tarihinde okunmuş ve atıflarla karşılaştırılmıştır. Destekleyen kısa alıntılar sayfa numaralarıyla `cikti/kaynak_kanit.csv` ve `literatur/veri_cikarma_formu.csv` dosyalarındadır. Yayınların PDF'leri telif hakkı nedeniyle depoda yer almaz.

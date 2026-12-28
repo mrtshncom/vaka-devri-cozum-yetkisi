@@ -1,5 +1,5 @@
 {
- "kontrol_zamani_utc": "2026-12-27T18:46:50+00:00",
+ "kontrol_zamani_utc": "2026-12-28T09:33:52+00:00",
  "kaynaklar": [
   {
    "anahtar": "abadie",
@@ -10,7 +10,7 @@
    "alan_farki": {},
    "bildirim": [],
    "ozet_var": true,
-   "kunye": "Abadie, A., Athey, S., Imbens, G. W., & Wooldridge, J. M. (2022). When should you adjust standard errors for clustering? The Quarterly Journal of Economics, 138(1), 1–35. https://doi.org/10.1093/qje/qjac038",
+   "kunye": "Abadie, A., Athey, S., Imbens, G. W., & Wooldridge, J. M. (2023). When should you adjust standard errors for clustering? The Quarterly Journal of Economics, 138(1), 1–35. https://doi.org/10.1093/qje/qjac038",
    "tur": "journal-article",
    "yil": 2022,
    "yazar_soyad": [
@@ -35,7 +35,7 @@
    "alan_farki": {},
    "bildirim": [],
    "ozet_var": true,
-   "kunye": "Akgümüş, M. M., & Boyacı, A. (2023). Bankacılık sektörü için topluluk öğrenimini kullanan iki aşamalı bir müşteri şikayet yönetimi. Türkiye Bilişim Vakfı Bilgisayar Bilimleri ve Mühendisliği Dergisi, 16(1), 45–52. https://doi.org/10.54525/tbbmd.1163852",
+   "kunye": "Akgümüş, M. M., & Boyacı, A. (2023). Bankacılık sektörü için topluluk öğrenimini kullanan iki aşamalı bir müşteri şikâyet yönetimi. Türkiye Bilişim Vakfı Bilgisayar Bilimleri ve Mühendisliği Dergisi, 16(1), 45–52. https://doi.org/10.54525/tbbmd.1163852",
    "tur": "journal-article",
    "yil": 2023,
    "yazar_soyad": [
@@ -244,7 +244,7 @@
    "alan_farki": {},
    "bildirim": [],
    "ozet_var": true,
-   "kunye": "Correia, S., Guimarães, P., & Zylkin, T. (2020). Fast Poisson estimation with high-dimensional fixed effects. The Stata Journal: Promoting communications on statistics and Stata, 20(1), 95–115. https://doi.org/10.1177/1536867x20909691",
+   "kunye": "Correia, S., Guimarães, P., & Zylkin, T. (2020). Fast Poisson estimation with high-dimensional fixed effects. The Stata Journal, 20(1), 95–115. https://doi.org/10.1177/1536867x20909691",
    "tur": "journal-article",
    "yil": 2020,
    "yazar_soyad": [
@@ -614,7 +614,7 @@
    "alan_farki": {},
    "bildirim": [],
    "ozet_var": true,
-   "kunye": "Kocabaş, İ. (2022). Covid-19 döneminde e-şikâyet yönetimi perspektifinden müşterilerin çevrimiçi alışverişte karşılaştıkları sorunlar. Selçuk İletişim, 15(1), 323–359. https://doi.org/10.18094/josc.976876",
+   "kunye": "Kocabaş, İ. (2022). Covid-19 döneminde e-şikâyet yönetimi perspektifinden müşterilerin çevrimiçi alışverişte karşılaştıkları sorunlar. Selçuk İletişim Dergisi, 15(1), 323–359. https://doi.org/10.18094/josc.976876",
    "tur": "journal-article",
    "yil": 2022,
    "yazar_soyad": [
